@@ -2062,6 +2062,7 @@ client.once(Events.ClientReady || 'ready', async () => {
     for (const g of client.guilds.cache.values()) await logGuildDiagnostics(g);
     if (profile.has('legit')) await scanLegitChannels().catch(err => console.error('[LỖI QUÉT LEGIT]:', err));
     if (profile.has('bxh')) await refreshLeaderboardMessage(client).catch(() => null);   // bảng xếp hạng luôn khớp dữ liệu sau mỗi lần khởi động
+    if (profile.has('bxh')) setInterval(() => refreshLeaderboardMessage(client).catch(err => console.warn('[LEADERBOARD] Không cập nhật được:', err.message)), 60 * 60 * 1000);   // tự cập nhật mỗi 1 giờ
     if (profile.has('autobuy')) setInterval(() => runQrRequests().catch(err => console.error('[Lỗi quét yêu cầu QR]:', err.message)), 60_000);
     if (profile.has('autobuy')) log.info('PAYOS', 'payOS sẵn sàng: seller nào đã /payos set (hoặc Owner có PAYOS_* trong env) thì đơn dùng QR payOS, còn lại dùng VietQR + Confirm tay');
     if (profile.has('autobuy')) setInterval(() => runPayosChecks().catch(err => console.error('[Lỗi quét payOS]:', err.message)), Math.max(3, parseInt(process.env.PAYOS_POLL_SEC, 10) || 5) * 1000);

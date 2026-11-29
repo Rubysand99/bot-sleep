@@ -2,6 +2,9 @@
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
 
+## 29/11 · Bảng xếp hạng tự cập nhật mỗi giờ
+- Bảng đăng bằng `/leaderboard` giờ tự cập nhật mỗi 1 giờ (vẫn cập nhật ngay khi có đơn mới).
+
 ## 26/11 · Bỏ qua emoji legit bot không thấy
 - Emoji legit nào bot không dùng được thì bỏ qua vị trí đó, không thay bằng emoji thường. Emoji custom dự phòng (bot Drew, vị trí 3) vẫn dùng.
 

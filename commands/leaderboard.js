@@ -46,14 +46,14 @@ async function buildLeaderboardPayload(guild) {
             lines.join('\n\n')
         )
         .setFooter({
-            text: `Cảm ơn tất cả quý khách đã luôn tin tưởng và ủng hộ ${require('../utils/profile').brand()}! • Bảng tự cập nhật khi có đơn mới`
+            text: `Cảm ơn tất cả quý khách đã luôn tin tưởng và ủng hộ ${require('../utils/profile').brand()}! • Bảng tự cập nhật khi có đơn mới và mỗi 1 giờ`
         })
         .setTimestamp();
 
     return { embeds: [embed], components: [refreshRow()] };
 }
 
-// Tự sửa TẤT CẢ tin nhắn bảng xếp hạng (mỗi server 1 tin, đăng bằng /leaderboard) mỗi khi có đơn mới.
+// Tự sửa TẤT CẢ tin nhắn bảng xếp hạng (mỗi server 1 tin, đăng bằng /leaderboard) mỗi khi có đơn mới, khi khởi động và mỗi 1 giờ.
 // Trả về true nếu cập nhật được ít nhất 1 bảng.
 const LB_PREFIX = 'LEADERBOARD_MESSAGE';
 async function refreshLeaderboardMessage(client) {
