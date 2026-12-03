@@ -1384,6 +1384,21 @@ const msgFor = (channel, authorId, content, member) => {
         assert.equal(await db.getTicket(created.ch.id), null);
         await index.handleInteraction(mkCmd('staff', 'remove', { opts: { user: target } }));
     });
+    await test('/add_acc: giữ người bán đã chọn; acc mới hoặc đã SOLD thì lấy người nạp', async () => {
+        const add = async (name) => index.handleInteraction({
+            customId: 'modal_add_acc', user: { id: OWNER }, member: makeMember(OWNER), guild, guildId: guild.id,
+            fields: { getTextInputValue: () => `Username: ${name}\nPassword: pw` },
+            isChatInputCommand: () => false, isModalSubmit: () => true, isButton: () => false, async reply() {}
+        });
+        await seedAccount('keepseller');
+        await add('keepseller');
+        assert.equal((await db.getAccount('keepseller')).sellerId, SELLER);
+        await add('newseller');
+        assert.equal((await db.getAccount('newseller')).sellerId, OWNER);
+        await db.updateAccount('keepseller', { status: 'SOLD' });
+        await add('keepseller');
+        assert.equal((await db.getAccount('keepseller')).sellerId, OWNER);
+    });
     await test('Note (embed stock): không có dòng Card, 4 kênh + kênh bill mặc định chỉ nhận khi nằm trong server', async () => {
         const IDS = { dk: '1574315404644454410', dtt: '1574309755428675634', fa: '1574313118517956618', ly: '1574313882846101524', bill: '1574382993567522826' };
         const has = (ids) => ({ id: 'GN', channels: { cache: new Map(ids.map(i => [i, {}])) } });

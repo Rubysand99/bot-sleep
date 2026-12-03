@@ -41,7 +41,7 @@ const { buildLeaderboardPayload, refreshLeaderboardMessage } = require('./comman
 const { processDone } = require('./commands/done');
 const payos = require('./utils/payos');
 const payosCommand = require('./commands/payos');
-const { cfg, setGuildResolver, legitChannelFor, getExtraStaff, getExtraOwners, isLegitEnabled, isLegitChannel, getLegitChannelMap } = require('./utils/runtime');
+const { cfg, setGuildResolver, legitChannelFor, getExtraOwners, isLegitEnabled, isLegitChannel, getLegitChannelMap } = require('./utils/runtime');
 const { loadConfig, setLegitChannel } = require('./utils/config');
 const { scheduleLegitRename, isLegitMessage } = require('./utils/legit');
 const { log, errInfo, hint, trace } = require('./utils/logger');
@@ -496,7 +496,6 @@ async function handleBuy(interaction) {
 async function handleBuyInner(interaction) {
     const username = interaction.customId.replace('buy_acc_', '').toLowerCase();
     const ownerId = process.env.OWNER_ID;
-    const staffRoleId = cfg('STAFF_ROLE_ID', interaction.guild);
 
     const existing = await db.getAccount(username);
     if (!existing) {
@@ -567,19 +566,16 @@ async function handleBuyInner(interaction) {
                 ]
             }
         ];
-        // Ticket từ card /stock acc là riêng tư: chỉ người mua, người bán và Owner (Staff / role Seller không được thêm).
-        // Acc đăng bằng /dang_anh (Liên Quân) giữ như cũ: Staff vẫn thấy.
-        const isPrivate = account.game !== 'lienquan';
-        for (const roleId of [isPrivate ? null : staffRoleId, cfg('OWNER_ROLE_ID', guild)]) {
-            if (isValidSnowflake(roleId)) permissionOverwrites.push({ id: roleId.trim(), type: OverwriteType.Role, allow: rw });
-        }
+        // Ticket từ card (/stock acc, /dang_anh) là riêng tư: chỉ người mua, người bán và Owner (Staff / role Seller không được thêm).
+        const ownerRoleId = cfg('OWNER_ROLE_ID', guild);
+        if (isValidSnowflake(ownerRoleId)) permissionOverwrites.push({ id: ownerRoleId.trim(), type: OverwriteType.Role, allow: rw });
         const alreadyAdded = new Set([buyer.id, client.user.id]);
         if (isValidSnowflake(sellerId)) {
             permissionOverwrites.push({ id: sellerId.trim(), type: OverwriteType.Member, allow: rw });
             alreadyAdded.add(sellerId.trim());
         }
-        // Owner phụ (/owner add), Owner gốc; ticket không riêng tư thì thêm cả Staff (/staff add)
-        for (const id of [...(isPrivate ? [] : getExtraStaff(guild)), ...getExtraOwners(guild), ownerId?.trim()]) {
+        // Owner phụ (/owner add) và Owner gốc
+        for (const id of [...getExtraOwners(guild), ownerId?.trim()]) {
             if (!isValidSnowflake(id) || alreadyAdded.has(id)) continue;
             permissionOverwrites.push({ id, type: OverwriteType.Member, allow: rw });
             alreadyAdded.add(id);
@@ -1256,11 +1252,15 @@ async function handleInteractionInner(interaction) {
                     });
                 }
 
+                // Acc đang bán đã có người bán (chọn ở /stock acc hoặc người /dang_anh) thì giữ nguyên, người nạp thông tin không thay thế
+                const current = await db.getAccount(parsed.username);
+                const keptSellerId = current && current.status !== 'SOLD' ? current.sellerId : null;
+
                 // Kiểm tra PROCESSING nằm ngay trong câu lệnh ghi (nguyên tử), không có khoảng hở để bán trùng
                 const saved = await db.upsertAccount({
                     username: parsed.username,
                     capes: parsed.capes,
-                    sellerId: interaction.user.id,
+                    sellerId: keptSellerId || interaction.user.id,
                     status: 'AVAILABLE'
                 }, parsed.credentials);
                 if (!saved) {
@@ -1273,6 +1273,7 @@ async function handleInteractionInner(interaction) {
                 await interaction.reply({
                     content: `✅ **Đã thêm tài khoản vào kho thành công!**\n` +
                              `👤 **Username:** \`${parsed.username}\`\n` +
+                             `🧑‍💼 **Người bán:** <@${keptSellerId || interaction.user.id}>\n` +
                              `✨ **Capes:** ${parsed.capes || '(Không có)'}\n` +
                              `📧 **Primary Email:** \`${maskEmail(parsed.credentials.primaryEmail)}\`\n` +
                              (parsed.hasCredentials
