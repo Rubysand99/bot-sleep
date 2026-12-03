@@ -1370,14 +1370,17 @@ const msgFor = (channel, authorId, content, member) => {
         await index.handleInteraction(mkCmd('staff', 'remove', { opts: { user: target } }));
         assert.equal(checkStaffOrOwner(makeMember(target.id)), false);
     });
-    await test('/staff add: staff mới đóng được ticket bằng .close', async () => {
+    await test('ticket mua acc riêng tư: Staff (role, /staff add) không được thêm; người mua, người bán, Owner có quyền', async () => {
         const target = { id: '800000000000000041', bot: false };
         await index.handleInteraction(mkCmd('staff', 'add', { opts: { user: target } }));
         const { cardCh, cardMsg } = await seedAccount('extra1');
         await buy('extra1', '800000000000000001', cardCh, cardMsg);
         const created = guild.channels.created.at(-1);
-        assert.ok(created.opts.permissionOverwrites.some(o => o.id === target.id), 'ticket phải cấp quyền cho staff mới');
-        await index.handleMessage(msgFor(created.ch, target.id, '.close', makeMember(target.id)));
+        const ids = created.opts.permissionOverwrites.map(o => o.id);
+        assert.ok(!ids.includes(target.id) && !ids.includes(STAFF_ROLE), 'staff không được thấy ticket mua');
+        const ticket = await db.getTicket(created.ch.id);
+        for (const id of ['800000000000000001', ticket.sellerId, OWNER]) assert.ok(ids.includes(id), 'thiếu quyền cho ' + id);
+        await index.handleMessage(msgFor(created.ch, OWNER, '.close', makeMember(OWNER)));
         assert.equal(await db.getTicket(created.ch.id), null);
         await index.handleInteraction(mkCmd('staff', 'remove', { opts: { user: target } }));
     });
