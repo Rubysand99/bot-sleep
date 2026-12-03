@@ -36,7 +36,7 @@ module.exports = {
             if (isOwnerId(user.id, interaction.guild)) return await reply('ℹ️ Người này đã là Owner.');
             const added = await addStaffUser(user.id, interaction.guildId);
             return await reply(added
-                ? `✅ Đã thêm <@${user.id}> làm Staff. (Ticket Partner / Builder mới sẽ tự cấp quyền xem cho người này; ticket mua bán thì không.)`
+                ? `✅ Đã thêm <@${user.id}> làm Staff. (Ticket mới sẽ tự cấp quyền xem cho người này.)`
                 : `ℹ️ <@${user.id}> đã là Staff từ trước.`);
         }
 

@@ -2,10 +2,9 @@
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
 
-## 03/12 · Ticket mua bán riêng tư
-- Ticket mua acc (nút BUY): chỉ người mua, người bán, Owner (và tài khoản được bấm Confirm) xem và nhắn được. Staff không còn thấy.
-- Ticket panel Thu đồ / Mua đồ / Mua acc pre: chỉ khách và Owner, bot tag Owner. Partner / Builder giữ nguyên.
-- Ticket đã tạo trước đó không đổi quyền.
+## 03/12 · Ticket /stock acc riêng tư
+- Ticket mở từ card `/stock acc`: chỉ người mua, người bán và Owner xem và nhắn được. Staff và role Seller không còn thấy.
+- Ticket panel và `/dang_anh` giữ như cũ. Ticket đã tạo trước đó không đổi quyền.
 
 ## 29/11 · Bảng xếp hạng tự cập nhật mỗi giờ
 - Bảng đăng bằng `/leaderboard` giờ tự cập nhật mỗi 1 giờ (vẫn cập nhật ngay khi có đơn mới).

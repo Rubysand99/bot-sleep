@@ -17,9 +17,9 @@ const PANEL_PREFIX = 'panel_';
 
 // 5 loại ticket (thứ tự = thứ tự nút). slug dùng cho customId và tên kênh (chỉ ASCII)
 const PANEL_TYPES = [
-    { slug: 'thudo',     private: true, emoji: '📥', label: 'Thu đồ',       style: ButtonStyle.Secondary, intro: 'Bạn muốn **thu đồ**. Hãy gửi danh sách đồ / tài khoản cần bán, bên mình sẽ báo giá.' },
-    { slug: 'muado',     private: true, emoji: '🛒', label: 'Mua đồ',       style: ButtonStyle.Secondary, intro: 'Bạn muốn **mua đồ**. Hãy cho biết món đồ cần mua, staff sẽ hỗ trợ ngay.' },
-    { slug: 'muaaccpre', private: true, emoji: '💎', label: 'Mua acc pre',  style: ButtonStyle.Secondary, intro: 'Bạn muốn **mua acc pre**. Hãy cho biết yêu cầu (rank, capes, ngân sách...), staff sẽ tư vấn.' },
+    { slug: 'thudo',     emoji: '📥', label: 'Thu đồ',       style: ButtonStyle.Secondary, intro: 'Bạn muốn **thu đồ**. Hãy gửi danh sách đồ / tài khoản cần bán, bên mình sẽ báo giá.' },
+    { slug: 'muado',     emoji: '🛒', label: 'Mua đồ',       style: ButtonStyle.Secondary, intro: 'Bạn muốn **mua đồ**. Hãy cho biết món đồ cần mua, staff sẽ hỗ trợ ngay.' },
+    { slug: 'muaaccpre', emoji: '💎', label: 'Mua acc pre',  style: ButtonStyle.Secondary, intro: 'Bạn muốn **mua acc pre**. Hãy cho biết yêu cầu (rank, capes, ngân sách...), staff sẽ tư vấn.' },
     { slug: 'partner',   emoji: '🤝', label: 'Partner',      style: ButtonStyle.Secondary, intro: 'Bạn muốn **hợp tác (Partner)**. Hãy giới thiệu server / dự án và nội dung muốn hợp tác.' },
     { slug: 'builder',   emoji: '🧱', label: 'Builder',      style: ButtonStyle.Secondary, intro: 'Bạn cần **Builder**. Hãy mô tả công trình / yêu cầu, staff sẽ liên hệ báo giá.' }
 ];
@@ -86,12 +86,10 @@ async function handlePanelButton(interaction, client) {
         { id: client.user.id, type: OverwriteType.Member, allow: [...rw, PermissionFlagsBits.ManageChannels] }
     ];
     const added = new Set([user.id, client.user.id]);
-    // Ticket mua / bán (private): chỉ khách và Owner. Partner / Builder: Staff vẫn thấy.
-    const ownerRoleId = cfg('OWNER_ROLE_ID', guild);
-    for (const roleId of type.private ? [ownerRoleId] : [staffRoleId, ownerRoleId]) {
+    for (const roleId of [staffRoleId, cfg('OWNER_ROLE_ID', guild)]) {
         if (isValidSnowflake(roleId)) overwrites.push({ id: roleId.trim(), type: OverwriteType.Role, allow: rw });
     }
-    const staffIds = [...(type.private ? [] : getExtraStaff(guild)), ...getExtraOwners(guild)];
+    const staffIds = [...getExtraStaff(guild), ...getExtraOwners(guild)];
     if (isValidSnowflake(ownerId)) staffIds.push(ownerId.trim());
     for (const id of staffIds) {
         if (added.has(id)) continue;
@@ -126,24 +124,16 @@ async function handlePanelButton(interaction, client) {
             .setTitle(`${type.emoji} TICKET: ${type.label.toUpperCase()}`)
             .setDescription(
                 `Xin chào <@${user.id}>!\n\n${type.intro}\n\n` +
-                (type.private
-                    ? '*Vui lòng chờ Owner phản hồi. Owner gõ `.close` để đóng ticket.*'
-                    : '*Vui lòng chờ staff phản hồi. Staff/Owner gõ `.close` để đóng ticket.*')
+                '*Vui lòng chờ staff phản hồi. Staff/Owner gõ `.close` để đóng ticket.*'
             )
             .setFooter({ text: `${require('./profile').brand()} • Ticket hỗ trợ` })
             .setTimestamp();
 
-        // Ticket private thì tag Owner (Staff không thấy kênh nên tag cũng vô ích)
-        const pingStaff = !type.private && isValidSnowflake(staffRoleId);
-        const pingOwner = type.private && isValidSnowflake(ownerId);
-        const pings = pingStaff ? ` <@&${staffRoleId.trim()}>` : (pingOwner ? ` <@${ownerId.trim()}>` : '');
+        const pings = isValidSnowflake(staffRoleId) ? ` <@&${staffRoleId.trim()}>` : '';
         await channel.send({
             content: `👋 <@${user.id}>${pings}`,
             embeds: [embed],
-            allowedMentions: {
-                users: pingOwner ? [user.id, ownerId.trim()] : [user.id],
-                roles: pingStaff ? [staffRoleId.trim()] : []
-            }
+            allowedMentions: { users: [user.id], roles: isValidSnowflake(staffRoleId) ? [staffRoleId.trim()] : [] }
         });
 
         await interaction.editReply({ content: `✅ Đã tạo ticket **${type.label}** cho bạn: <#${channel.id}>` });

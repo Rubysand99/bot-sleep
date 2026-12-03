@@ -41,7 +41,7 @@ const { buildLeaderboardPayload, refreshLeaderboardMessage } = require('./comman
 const { processDone } = require('./commands/done');
 const payos = require('./utils/payos');
 const payosCommand = require('./commands/payos');
-const { cfg, setGuildResolver, legitChannelFor, getExtraOwners, isLegitEnabled, isLegitChannel, getLegitChannelMap } = require('./utils/runtime');
+const { cfg, setGuildResolver, legitChannelFor, getExtraStaff, getExtraOwners, isLegitEnabled, isLegitChannel, getLegitChannelMap } = require('./utils/runtime');
 const { loadConfig, setLegitChannel } = require('./utils/config');
 const { scheduleLegitRename, isLegitMessage } = require('./utils/legit');
 const { log, errInfo, hint, trace } = require('./utils/logger');
@@ -567,21 +567,24 @@ async function handleBuyInner(interaction) {
                 ]
             }
         ];
-        // Ticket mua acc là riêng tư: chỉ người mua, người bán và Owner. Staff không được thêm.
-        const ownerRoleId = cfg('OWNER_ROLE_ID', guild);
-        if (isValidSnowflake(ownerRoleId)) permissionOverwrites.push({ id: ownerRoleId.trim(), type: OverwriteType.Role, allow: rw });
+        // Ticket từ card /stock acc là riêng tư: chỉ người mua, người bán và Owner (Staff / role Seller không được thêm).
+        // Acc đăng bằng /dang_anh (Liên Quân) giữ như cũ: Staff vẫn thấy.
+        const isPrivate = account.game !== 'lienquan';
+        for (const roleId of [isPrivate ? null : staffRoleId, cfg('OWNER_ROLE_ID', guild)]) {
+            if (isValidSnowflake(roleId)) permissionOverwrites.push({ id: roleId.trim(), type: OverwriteType.Role, allow: rw });
+        }
         const alreadyAdded = new Set([buyer.id, client.user.id]);
         if (isValidSnowflake(sellerId)) {
             permissionOverwrites.push({ id: sellerId.trim(), type: OverwriteType.Member, allow: rw });
             alreadyAdded.add(sellerId.trim());
         }
-        // Owner phụ (/owner add) và Owner gốc
-        for (const id of [...getExtraOwners(guild), ownerId?.trim()]) {
+        // Owner phụ (/owner add), Owner gốc; ticket không riêng tư thì thêm cả Staff (/staff add)
+        for (const id of [...(isPrivate ? [] : getExtraStaff(guild)), ...getExtraOwners(guild), ownerId?.trim()]) {
             if (!isValidSnowflake(id) || alreadyAdded.has(id)) continue;
             permissionOverwrites.push({ id, type: OverwriteType.Member, allow: rw });
             alreadyAdded.add(id);
         }
-        // Người được bấm Confirm phải thấy ticket (chỉ thêm khi họ ở trong server)
+        // CONFIRM_USER_ID là 1 Owner, được bấm Confirm nên phải thấy ticket (chỉ thêm khi họ ở trong server)
         const confirmId = C.CONFIRM_USER_ID;
         if (isValidSnowflake(confirmId) && !alreadyAdded.has(confirmId) && await guild.members.fetch(confirmId).catch(() => null)) {
             permissionOverwrites.push({ id: confirmId, type: OverwriteType.Member, allow: rw });
