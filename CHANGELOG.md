@@ -2,6 +2,10 @@
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
 
+## 05/12 · Bảng .bxh tự cập nhật mỗi giờ
+- Bảng gửi bằng `.bxh` giờ được nhớ và tự cập nhật mỗi 1 giờ, khi có đơn mới và khi bot khởi động. Nút Làm mới để cập nhật tay.
+- Mỗi server chỉ tự cập nhật bảng đăng gần nhất (`.bxh` hoặc `/leaderboard`).
+
 ## 03/12 · Ticket mua acc riêng tư, giữ người bán
 - Ticket mở từ card `/stock acc` và `/dang_anh`: chỉ người mua, người bán và Owner xem và nhắn được. Staff và role Seller không còn thấy.
 - `/add_acc` giữ nguyên người bán đã chọn của acc đang bán.

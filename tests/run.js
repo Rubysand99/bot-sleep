@@ -1221,6 +1221,30 @@ const msgFor = (channel, authorId, content, member) => {
         assert.equal((await db.getTopCustomers(50)).find(c => c._id === CUST).totalSpent, 200000, 'sai cú pháp không cộng tiền');
         await db.saveSetting('LEADERBOARD_MESSAGE_PFX', null);
     });
+    await test('.bxh: nhớ tin mới nhất, chỉ cập nhật tin đó, có nút Làm mới', async () => {
+        const { refreshLeaderboardMessage } = require(path.join(root, 'commands/leaderboard'));
+        const ch = makeChannel('bxh-latest'); ch.guild = guild;
+        const boards = [];
+        ch.send = async (p) => {
+            const b = { id: nextId(), channelId: ch.id, payload: p, edits: [], async edit(x) { b.edits.push(x); } };
+            boards.push(b);
+            return b;
+        };
+        ch.messages.fetch = async (id) => boards.find(b => b.id === id);
+        const post = async () => {
+            const m = msgFor(ch, SELLER, '.bxh', staffMember());
+            m.guild = guild;
+            await index.handleMessage(m);
+        };
+        await post(); await post();
+        assert.equal(boards.length, 2);
+        assert.ok(JSON.stringify(boards[1].payload).includes('btn_refresh_leaderboard'));
+        assert.equal((await db.getSetting(`LEADERBOARD_MESSAGE_${guild.id}`)).messageId, boards[1].id);
+        await refreshLeaderboardMessage(client);
+        assert.equal(boards[0].edits.length, 0, 'bảng cũ không còn được cập nhật');
+        assert.equal(boards[1].edits.length, 1);
+        await db.saveSetting(`LEADERBOARD_MESSAGE_${guild.id}`, null);
+    });
     await test('/test_stock: Staff nhận ảnh thử; người thường bị từ chối', async () => {
         const cmd = require(path.join(root, 'commands/test_stock'));
         const mk = (member, opts = {}) => {

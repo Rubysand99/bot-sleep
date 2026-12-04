@@ -8,7 +8,7 @@ Cùng một code, mỗi server một bot riêng (token riêng), chọn bằng bi
 | Tính năng | `drew` (server Drew) | `cartone` (server Cartone) |
 |---|---|---|
 | Auto buy (BUY, ticket, Confirm, kho acc, VietQR, `/stock`, `/test_stock`, `/dang_anh`, `/add_acc`, `/set_qr`, `/payos`, `/restock`, `/skin`, `/moc_role`, `.panel`, `.close`, `.resend`, `.vietqr`, nhắc vouch) | ✅ | ✅ |
-| Bảng xếp hạng + ghi doanh thu (`.bxh`, `/leaderboard`, `.done`, `/done`), **dữ liệu riêng từng server**; bảng `/leaderboard` tự cập nhật mỗi 1 giờ | ✅ | ✅ |
+| Bảng xếp hạng + ghi doanh thu (`.bxh`, `/leaderboard`, `.done`, `/done`), **dữ liệu riêng từng server**; bảng mới nhất từ `.bxh` / `/leaderboard` tự cập nhật mỗi 1 giờ | ✅ | ✅ |
 | `sold`, `/set_kenhsold`, `.taokenh`, `.xoakenh` | ✅ | ✅ |
 | Auto react legit (3 emoji) | ✅ | ✅ |
 | Đếm số legit + đổi tên kênh `『✅』𝙑𝙤𝙪𝙘𝙝𝙚𝙨-<số>` (mặc định, chỉnh được bằng `/config legit_dem`) | ❌ (chỉ react) | ✅ (đếm) |

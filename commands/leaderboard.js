@@ -53,9 +53,16 @@ async function buildLeaderboardPayload(guild) {
     return { embeds: [embed], components: [refreshRow()] };
 }
 
-// Tự sửa TẤT CẢ tin nhắn bảng xếp hạng (mỗi server 1 tin, đăng bằng /leaderboard) mỗi khi có đơn mới, khi khởi động và mỗi 1 giờ.
+// Tự sửa TẤT CẢ tin nhắn bảng xếp hạng (mỗi server 1 tin: tin mới nhất từ .bxh hoặc /leaderboard) mỗi khi có đơn mới, khi khởi động và mỗi 1 giờ.
 // Trả về true nếu cập nhật được ít nhất 1 bảng.
 const LB_PREFIX = 'LEADERBOARD_MESSAGE';
+
+// Nhớ bảng mới đăng (thay bảng cũ của server đó): chỉ tin này được tự cập nhật về sau.
+async function rememberLeaderboardMessage(guildId, message) {
+    await db.saveSetting(`${LB_PREFIX}_${guildId}`, { channelId: message.channelId || message.channel.id, messageId: message.id });
+    // Khóa cũ không có ID server thuộc server chính: xóa để bảng cũ không còn được cập nhật song song
+    if (guildId === db.MAIN_GUILD_ID) await db.saveSetting(LB_PREFIX, null);
+}
 async function refreshLeaderboardMessage(client) {
     const refs = await db.getSettingsWithPrefix(LB_PREFIX);   // gồm khóa cũ LEADERBOARD_MESSAGE và LEADERBOARD_MESSAGE_<serverId>
     const scoped = db.currentGuildId();                        // đang trong 1 server (vd sau .done): chỉ sửa bảng của server đó
@@ -94,11 +101,11 @@ module.exports = {
 
     buildLeaderboardPayload,
     refreshLeaderboardMessage,
+    rememberLeaderboardMessage,
 
     async execute(interaction) {
         await interaction.deferReply();
         const message = await interaction.editReply(await buildLeaderboardPayload(interaction.guild));
-        // Nhớ tin nhắn này (theo server) để tự cập nhật về sau
-        await db.saveSetting(`${LB_PREFIX}_${interaction.guildId}`, { channelId: message.channelId, messageId: message.id });
+        await rememberLeaderboardMessage(interaction.guildId, message);
     }
 };

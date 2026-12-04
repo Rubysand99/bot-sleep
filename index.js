@@ -37,7 +37,7 @@ const { parseBxhText } = require('./utils/bxhImport');
 const { syncBotVersion } = require('./utils/version');
 const { announceUpdate } = require('./utils/updateNotice');
 const { isPanelButton, buildPanelPayload, handlePanelButton } = require('./utils/panel');
-const { buildLeaderboardPayload, refreshLeaderboardMessage } = require('./commands/leaderboard');
+const { buildLeaderboardPayload, refreshLeaderboardMessage, rememberLeaderboardMessage } = require('./commands/leaderboard');
 const { processDone } = require('./commands/done');
 const payos = require('./utils/payos');
 const payosCommand = require('./commands/payos');
@@ -1875,7 +1875,9 @@ async function handleMessageInner(message) {
                 return;
             }
             try {
-                await message.channel.send(await buildLeaderboardPayload(message.guild));
+                const board = await message.channel.send(await buildLeaderboardPayload(message.guild));
+                // Lỗi lưu ID không được báo là "không lấy được bảng" vì bảng đã gửi rồi
+                await rememberLeaderboardMessage(message.guild.id, board).catch(err => console.warn('[LEADERBOARD] Không lưu được ID bảng:', err.message));
             } catch (err) {
                 console.warn('[LEADERBOARD] Lỗi lệnh .bxh:', err.message);
                 await message.reply({ content: '❌ Không lấy được bảng xếp hạng, thử lại sau nhé!' }).catch(() => null);
