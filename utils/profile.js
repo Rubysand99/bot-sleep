@@ -12,7 +12,8 @@ const FEATURES = {
     // bxh    : .bxh, /leaderboard, .done, /done (ghi doanh thu + bảng xếp hạng)
     // legit  : auto react kênh "+1 legit"
     full:    { autobuy: true,  sold: true, bxh: true,  legit: true, legitDefault: true,  name: 'Drew AutoBuy', brand: 'Drew Store' },
-    drew:    { autobuy: true,  sold: true, bxh: true,  legit: true, legitDefault: false, name: 'Drew AutoBuy', brand: 'Drew Store' },
+    // ticketPingRole: role được xem + bị ping mỗi khi tạo ticket (card và panel)
+    drew:    { autobuy: true,  sold: true, bxh: true,  legit: true, legitDefault: false, name: 'Drew AutoBuy', brand: 'Drew Store', ticketPingRole: '1492165813053034546' },
     cartone: { autobuy: true,  sold: true, bxh: true,  legit: true, legitDefault: true,  name: 'Zin Yeah Store', brand: 'Zin Yeah Store' }
 };
 
@@ -44,6 +45,14 @@ const brand = () => current().brand;
 // Giá trị mặc định của đếm legit khi server chưa dùng /config legit_dem (drew: tắt, cartone / full: bật)
 const defaultLegitCount = () => Boolean(current().legitDefault);
 
+// Role được xem + ping mỗi khi tạo ticket (chỉ bot Drew). Chỉ trả về khi role có trong server.
+function ticketPingRole(guild) {
+    const id = String(current().ticketPingRole || '').trim();
+    if (!/^\d{17,20}$/.test(id)) return null;
+    if (guild?.roles?.cache && !guild.roles.cache.has(id)) return null;
+    return id;
+}
+
 // Chỉ phục vụ các server này (ALLOWED_GUILD_IDS = "id1,id2"). Để trống = mọi server bot có mặt.
 function allowedGuilds() {
     return String(process.env.ALLOWED_GUILD_IDS || '').split(/[\s,]+/).filter(x => /^\d{17,20}$/.test(x));
@@ -53,4 +62,4 @@ function guildAllowed(guildId) {
     return !list.length || list.includes(String(guildId));
 }
 
-module.exports = { FEATURES, COMMAND_FEATURE, current, has, commandEnabled, brand, defaultLegitCount, allowedGuilds, guildAllowed, resolveName };
+module.exports = { FEATURES, COMMAND_FEATURE, current, has, commandEnabled, brand, defaultLegitCount, ticketPingRole, allowedGuilds, guildAllowed, resolveName };

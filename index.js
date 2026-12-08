@@ -569,6 +569,9 @@ async function handleBuyInner(interaction) {
         // Ticket từ card (/stock acc, /dang_anh) là riêng tư: chỉ người mua, người bán và Owner (Staff / role Seller không được thêm).
         const ownerRoleId = cfg('OWNER_ROLE_ID', guild);
         if (isValidSnowflake(ownerRoleId)) permissionOverwrites.push({ id: ownerRoleId.trim(), type: OverwriteType.Role, allow: rw });
+        // Bot Drew: role ping ticket được xem + nhắn
+        const pingRoleId = profile.ticketPingRole(guild);
+        if (pingRoleId && pingRoleId !== ownerRoleId?.trim()) permissionOverwrites.push({ id: pingRoleId, type: OverwriteType.Role, allow: rw });
         const alreadyAdded = new Set([buyer.id, client.user.id]);
         if (isValidSnowflake(sellerId)) {
             permissionOverwrites.push({ id: sellerId.trim(), type: OverwriteType.Member, allow: rw });
@@ -733,8 +736,9 @@ async function handleBuyInner(interaction) {
         );
 
         const ticketMsg = {
-            content: `👋 <@${buyer.id}> đã tạo đơn mua tài khoản từ <@${sellerId || ownerId}>!`,
+            content: `👋 <@${buyer.id}> đã tạo đơn mua tài khoản từ <@${sellerId || ownerId}>!` + (pingRoleId ? ` <@&${pingRoleId}>` : ''),
             embeds: [embed],
+            allowedMentions: { parse: ['users'], roles: pingRoleId ? [pingRoleId] : [] },
             components: [ticketRow]
         };
         try {

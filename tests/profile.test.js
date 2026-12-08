@@ -85,5 +85,19 @@ t('log QR không lộ số tài khoản', () => {
     assert.ok(!/url: href/.test(src), 'log lỗi QR phải dùng safeUrl');
 });
 
+t('bot Drew ping + cho xem role 1492165813053034546 khi tạo ticket; bot khác không', () => {
+    const RID = '1492165813053034546';
+    const guildCo = { roles: { cache: new Map([[RID, {}]]) } };
+    const guildKhong = { roles: { cache: new Map() } };
+    assert.strictEqual(load('drew').profile.ticketPingRole(guildCo), RID);
+    assert.strictEqual(load('drew').profile.ticketPingRole(guildKhong), null, 'role không có trong server thì bỏ qua');
+    assert.strictEqual(load('cartone').profile.ticketPingRole(guildCo), null);
+    assert.strictEqual(load('full').profile.ticketPingRole(guildCo), null);
+    const idx = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
+    const panel = fs.readFileSync(path.join(__dirname, '..', 'utils', 'panel.js'), 'utf8');
+    assert.ok(/ticketPingRole\(guild\)/.test(idx) && /<@&\$\{pingRoleId\}>/.test(idx), 'ticket card phải ping role');
+    assert.ok(/ticketPingRole\(guild\)/.test(panel) && /pingRoles/.test(panel), 'ticket panel phải ping role');
+});
+
 console.log(`\n${pass}/${pass + fail} kiểm thử chế độ bot đạt${fail ? `, ${fail} LỖI` : ''}`);
 process.exit(fail ? 1 : 0);

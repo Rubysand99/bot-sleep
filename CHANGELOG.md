@@ -2,6 +2,10 @@
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
 
+## 09/12 · Bot Drew ping role khi tạo ticket
+- Bot Drew: mỗi ticket mới (ticket mua acc từ card và ticket panel) đều ping role <@&1492165813053034546>.
+- Role này được xem và nhắn trong ticket (kể cả ticket mua acc riêng tư). Bot Zin Yeah Store giữ nguyên.
+
 ## 05/12 · Bảng .bxh tự cập nhật mỗi giờ
 - Bảng gửi bằng `.bxh` giờ được nhớ và tự cập nhật mỗi 1 giờ, khi có đơn mới và khi bot khởi động. Nút Làm mới để cập nhật tay.
 - Mỗi server chỉ tự cập nhật bảng đăng gần nhất (`.bxh` hoặc `/leaderboard`).

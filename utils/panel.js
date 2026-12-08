@@ -86,9 +86,10 @@ async function handlePanelButton(interaction, client) {
         { id: client.user.id, type: OverwriteType.Member, allow: [...rw, PermissionFlagsBits.ManageChannels] }
     ];
     const added = new Set([user.id, client.user.id]);
-    for (const roleId of [staffRoleId, cfg('OWNER_ROLE_ID', guild)]) {
-        if (isValidSnowflake(roleId)) overwrites.push({ id: roleId.trim(), type: OverwriteType.Role, allow: rw });
-    }
+    // Bot Drew: thêm role ping ticket (xem + nhắn, bị ping khi tạo)
+    const pingRoleId = require('./profile').ticketPingRole(guild);
+    const roleIds = [...new Set([staffRoleId, cfg('OWNER_ROLE_ID', guild), pingRoleId].filter(isValidSnowflake).map(r => r.trim()))];
+    for (const roleId of roleIds) overwrites.push({ id: roleId, type: OverwriteType.Role, allow: rw });
     const staffIds = [...getExtraStaff(guild), ...getExtraOwners(guild)];
     if (isValidSnowflake(ownerId)) staffIds.push(ownerId.trim());
     for (const id of staffIds) {
@@ -129,11 +130,12 @@ async function handlePanelButton(interaction, client) {
             .setFooter({ text: `${require('./profile').brand()} • Ticket hỗ trợ` })
             .setTimestamp();
 
-        const pings = isValidSnowflake(staffRoleId) ? ` <@&${staffRoleId.trim()}>` : '';
+        const pingRoles = [...new Set([staffRoleId, pingRoleId].filter(isValidSnowflake).map(r => r.trim()))];
+        const pings = pingRoles.map(r => ` <@&${r}>`).join('');
         await channel.send({
             content: `👋 <@${user.id}>${pings}`,
             embeds: [embed],
-            allowedMentions: { users: [user.id], roles: isValidSnowflake(staffRoleId) ? [staffRoleId.trim()] : [] }
+            allowedMentions: { users: [user.id], roles: pingRoles }
         });
 
         await interaction.editReply({ content: `✅ Đã tạo ticket **${type.label}** cho bạn: <#${channel.id}>` });
