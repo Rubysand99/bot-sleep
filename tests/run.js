@@ -33,7 +33,7 @@ const realRenderStockCard = cardGifModule.renderStockCard;
 cardGifModule.renderStockCard = async () => ({ buffer: Buffer.from('GIF89a-test'), name: 'card.gif' });
 const legitUtil = require(path.join(root, 'utils/legit'));
 const C = require(path.join(root, 'utils/constants'));
-const { buildStockNote } = require(path.join(root, 'utils/stockNote'));
+const { buildStockNote, buildStockDescription } = require(path.join(root, 'utils/stockNote'));
 const { reportDeliveryProblem } = require(path.join(root, 'utils/deliveryAlert'));
 const { parseSetQr } = require(path.join(root, 'utils/prefixSetQr'));
 
@@ -1442,6 +1442,21 @@ const msgFor = (channel, authorId, content, member) => {
         // biến môi trường luôn thắng mặc định
         process.env.BILL_KENH_LUUY = '123456789012345678';
         try { assert.ok(buildStockNote({ guild: full }).includes('<#123456789012345678>')); } finally { delete process.env.BILL_KENH_LUUY; }
+    });
+    await test('Embed stock theo mẫu MFA LISTING: Username / Price / Capes / Seller, Rank, Note', async () => {
+        const g = { id: 'GN', channels: { cache: new Map([['1574313882846101524', {}]]) } };
+        const d = buildStockDescription({ guild: g, username: 'xax3026', price: 160000, capes: 'Pan, Common', rank: '', sellerId: SELLER });
+        const lines = d.split('\n');
+        assert.ok(/MFA LISTING/.test(lines[0]));
+        assert.ok(lines[1].endsWith('**Username:** xax3026'));
+        assert.ok(lines[2].endsWith('**Price:** 160,000 VND'));
+        assert.ok(lines[3].endsWith('**Capes:** Pan, Common'));
+        assert.ok(lines[4].endsWith(`**Seller:** <@${SELLER}>`));
+        const r = lines.findIndex(l => /^--- .* Rank ---$/.test(l));
+        assert.ok(r > 0 && lines[r + 1] === 'NON', 'rank trống ghi NON');
+        assert.ok(/--- .* Note ---/.test(d) && d.includes('**Lưu ý:** <#1574313882846101524>'));
+        assert.ok(buildStockDescription({ guild: g, username: '', price: '1.2M', capes: '' }).includes('**Capes:** NON'));
+        assert.ok(buildStockDescription({ guild: g, username: 'a', price: '1.2M' }).includes('**Price:** 1,200,000 VND'));
     });
     await test('/config: đặt / xóa kênh ghi đè biến môi trường, chỉ Owner; legit_count đổi tên kênh', async () => {
         const NEW_BILL = '666666666666666666';

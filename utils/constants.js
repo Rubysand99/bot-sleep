@@ -27,6 +27,16 @@ module.exports = {
 
     EMOJI_INFO: fromEnv('EMOJI_INFO', '<a:Info:1554714206870183996>'),
     EMOJI_ONLINE: fromEnv('EMOJI_ONLINE', '<a:X_online:1545982871716634784>'),
+    // Embed stock "MFA LISTING"; Note vẫn nhận biến cũ BILL_EMOJI_* nếu đã đặt
+    EMOJI_LISTING: fromEnv('EMOJI_LISTING', '<a:set:1515523893257961663>'),
+    EMOJI_USERNAME: fromEnv('EMOJI_USERNAME', '<:nametags:1518604064256950452>'),
+    EMOJI_PRICE: fromEnv('EMOJI_PRICE', '<a:money:1473216466185879714>'),
+    EMOJI_CAPE: fromEnv('EMOJI_CAPE', '<a:cape:1495247835988492469>'),
+    EMOJI_RANK: fromEnv('EMOJI_RANK', '<a:Star:1517923387027099658>'),
+    EMOJI_NOTE: fromEnv('BILL_EMOJI_NOTE', '<a:Note:1518023890180378654>'),
+    EMOJI_SETTINGS: fromEnv('BILL_EMOJI_SETTINGS', '<:Settings:1519441816976359586>'),
+    EMOJI_KEY: fromEnv('BILL_EMOJI_KEY', '<a:Key:1517919885034917988>'),
+    EMOJI_WARNING: fromEnv('BILL_EMOJI_WARNING', '<:warning:1528241964527652975>'),
     EMOJI_OFFLINE: fromEnv('EMOJI_OFFLINE', '<a:X_offline:1545982880033800233>'),
 
     // Số legit của lần legit ĐẦU TIÊN khi chưa có dữ liệu (kênh đang hiện 632 thì legit kế tiếp là 633).

@@ -1,6 +1,11 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Embed stock theo mẫu MFA LISTING
+- Embed card ở kênh stock giờ có dạng: tiêu đề **MFA LISTING**, rồi Username, Price (vd `160,000 VND`), Capes, Seller, khối **Rank** (trống ghi NON) và khối **Note** như cũ.
+- Dùng bộ emoji custom mới (set, nametags, money, cape, Star, Note, Settings, Key, warning). Đổi được bằng `/emoji set` (vị trí `listing`, `username`, `price`, `cape`, `rank`, `note`, `settings`, `key`, `warning`); emoji bot không thấy thì dùng emoji thường.
+- Áp dụng cho card đăng mới bằng `/stock acc` và card được sửa bằng `/editaccount`.
+
+## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
 
 ## 09/12 · Ảnh stock mới cho bot Drew
 - Bot Drew: ảnh stock acc đổi sang mẫu "Listed Account": header logo + Drew Store - MFA, khung nhân vật xoay + tên acc, ô cape, 6 ô LEVEL / ACHIEVEMENTS / RANK / PLAYTIME / MONEY / SHARDS và thanh giá (165K · 165.000 VND) có đồng xu.

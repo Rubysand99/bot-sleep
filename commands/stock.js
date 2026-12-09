@@ -17,7 +17,7 @@ const { buildCardRow } = require('../utils/cardButtons');
 const emojis = require('../utils/emojis');
 const { canSell } = require('../utils/permissions');
 const { cfg } = require('../utils/runtime');
-const { buildStockNote } = require('../utils/stockNote');
+const { buildStockDescription } = require('../utils/stockNote');
 const { parseAccountFields } = require('../utils/accountForm');
 const { stockChannelName } = require('../utils/editAccount');
 const crypto = require('crypto');
@@ -166,9 +166,8 @@ async function runStock(interaction) {
             });
 
             // Gói card trong Embed và thêm dòng Seller
-            const stockNote = buildStockNote({ guild: interaction.guild });
             const embed = new EmbedBuilder()
-                .setDescription(`${emojis.text('info', interaction.guildId)} **Seller:** <@${sellerId}>` + (stockNote ? `\n\n${stockNote}` : ''))
+                .setDescription(buildStockDescription({ guild: interaction.guild, username, price, capes, rank, sellerId }))
                 .setImage(`attachment://${cardFileName}`)
                 .setColor('#2b2d31');
 

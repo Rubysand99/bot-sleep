@@ -19,6 +19,16 @@ const SLOTS = [
     { key: 'online',  label: 'Nút BUY / Cách mua (acc còn hàng)', kind: 'button',   fallback: '🟢',  def: () => C.EMOJI_ONLINE },
     { key: 'offline', label: 'Dòng "Acc đã được bán"',            kind: 'text',     fallback: '🔴',  def: () => C.EMOJI_OFFLINE },
     { key: 'info',    label: 'Dòng "Seller" trên card',           kind: 'text',     fallback: 'ℹ️', def: () => C.EMOJI_INFO },
+    // Embed stock dạng "MFA LISTING" (đặt riêng bằng /emoji set, emoji custom bot không thấy thì dùng emoji thường)
+    { key: 'listing',  label: 'Tiêu đề "MFA LISTING" (2 bên)',   kind: 'text', fallback: '✨', def: () => C.EMOJI_LISTING },
+    { key: 'username', label: 'Dòng "Username" trên card',       kind: 'text', fallback: '🏷️', def: () => C.EMOJI_USERNAME },
+    { key: 'price',    label: 'Dòng "Price" trên card',          kind: 'text', fallback: '💰', def: () => C.EMOJI_PRICE },
+    { key: 'cape',     label: 'Dòng "Capes" trên card',          kind: 'text', fallback: '🧥', def: () => C.EMOJI_CAPE },
+    { key: 'rank',     label: 'Tiêu đề "Rank" trên card',        kind: 'text', fallback: '⭐', def: () => C.EMOJI_RANK },
+    { key: 'note',     label: 'Tiêu đề "Note" trên card',        kind: 'text', fallback: '📝', def: () => C.EMOJI_NOTE },
+    { key: 'settings', label: 'Dòng "Cách đổi thông tin" (Note)', kind: 'text', fallback: '⚙️', def: () => C.EMOJI_SETTINGS },
+    { key: 'key',      label: 'Dòng "Nếu có 2fa" (Note)',        kind: 'text', fallback: '🔑', def: () => C.EMOJI_KEY },
+    { key: 'warning',  label: 'Dòng "Lưu ý" (Note)',             kind: 'text', fallback: '⚠️', def: () => C.EMOJI_WARNING },
     ...[0, 1, 2, 3, 4].map(legitSlot)
 ];
 const slotOf = (key) => SLOTS.find(s => s.key === key) || null;

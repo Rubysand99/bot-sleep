@@ -4,7 +4,7 @@ const db = require('../utils/db');
 const emojis = require('../utils/emojis');
 const { formatPriceDisplay } = require('../utils/money');
 const { buildCardRow } = require('../utils/cardButtons');
-const { buildStockNote } = require('../utils/stockNote');
+const { buildStockDescription } = require('../utils/stockNote');
 const { checkStaffOrOwner, canSell } = require('../utils/permissions');
 const { buildEditPatch, CRED_FIELDS, stockChannelName, STOCK_NAME_RE, USERNAME_RE } = require('../utils/editAccount');
 
@@ -101,9 +101,11 @@ module.exports = {
                     if (!msg) {
                         cardNote = '\n⚠️ Không tìm thấy tin nhắn card cũ nên chưa cập nhật ảnh (dữ liệu đã lưu).';
                     } else {
-                        const stockNote = buildStockNote({ guild: interaction.guild });
                         const embed = new EmbedBuilder()
-                            .setDescription(`${emojis.text('info', interaction.guildId)} **Seller:** <@${fresh.sellerId}>` + (stockNote ? `\n\n${stockNote}` : ''))
+                            .setDescription(buildStockDescription({
+                                guild: interaction.guild, username: displayUsername(fresh.username), price: fresh.price,
+                                capes: fresh.capes, rank: fresh.rank, sellerId: fresh.sellerId
+                            }))
                             .setImage(`attachment://${card.name}`)
                             .setColor('#2b2d31');
                         await msg.edit({ embeds: [embed], files: [new AttachmentBuilder(card.buffer, { name: card.name })], attachments: [], components: view.includes('username') ? [buildCardRow(account.status === 'LOCKED' ? 'locked' : 'available', acctKey, interaction.guildId)] : msg.components });

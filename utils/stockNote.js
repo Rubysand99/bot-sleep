@@ -1,17 +1,20 @@
 // Khối Note nằm trong embed card ở kênh stock (không nằm trong bill). Kênh và emoji đặt bằng biến, mỗi server một khác.
 //  Kênh:  BILL_KENH_DIEUKHOAN, BILL_KENH_DOITHONGTIN, BILL_KENH_2FA (hoặc KENH_2FA / `/config`), BILL_KENH_LUUY
 //         (chưa đặt thì dùng kênh mặc định trong utils/constants.js > DEFAULT_CHANNELS, nếu kênh đó nằm trong server)
-//  Emoji: BILL_EMOJI_NOTE, BILL_EMOJI_SETTINGS, BILL_EMOJI_KEY, BILL_EMOJI_WARNING (mặc định là emoji thường)
+//  Emoji: đặt bằng /emoji set (note, settings, key, warning) hoặc biến BILL_EMOJI_NOTE / _SETTINGS / _KEY / _WARNING;
+//         emoji custom bot không thấy thì tự dùng emoji thường
 //  Khác:  BILL_NOTE (dòng ghi chú chung), BILL_FOOTER (dòng nhỏ cuối Note, mặc định không có)
 const { cfg } = require('./runtime');
+const emojis = require('./emojis');
+const { parseAmount } = require('./money');
 
 const fromEnvTrim = (name) => { const v = process.env[name]; return v && v.trim() ? v.trim() : ''; };
-const noteEmoji = (name, def) => fromEnvTrim(`BILL_EMOJI_${name}`) || def;
 
 function buildStockNote({ guild }) {
+    const gid = guild?.id || null;
     const E = {
-        note: noteEmoji('NOTE', '📝'), settings: noteEmoji('SETTINGS', '⚙️'),
-        key: noteEmoji('KEY', '🔑'), warning: noteEmoji('WARNING', '⚠️')
+        note: emojis.text('note', gid), settings: emojis.text('settings', gid),
+        key: emojis.text('key', gid), warning: emojis.text('warning', gid)
     };
     const chId = (envName, ...alsoCfg) => cfg(envName, guild) || alsoCfg.map(n => cfg(n, guild)).find(Boolean) || '';
     const rows = [
@@ -29,4 +32,26 @@ function buildStockNote({ guild }) {
     return [`--- ${E.note} Note ---`, ...lines, ...(footer ? [`-# ${footer}`] : [])].join('\n');
 }
 
-module.exports = { buildStockNote };
+// 160000 -> "160,000 VND"
+const formatListingPrice = (raw) => `${parseAmount(raw).toLocaleString('en-US')} VND`;
+const orNon = (v) => (String(v ?? '').trim() || 'NON');
+
+// Toàn bộ nội dung embed card stock theo mẫu "MFA LISTING":
+//   tiêu đề, Username / Price / Capes, Seller, khối Rank, rồi khối Note (nếu có kênh)
+function buildStockDescription({ guild, username, price, capes, rank, sellerId }) {
+    const gid = guild?.id || null;
+    const e = (k) => emojis.text(k, gid);
+    const lines = [
+        `${e('listing')} **MFA LISTING** ${e('listing')}`,
+        `${e('username')} **Username:** ${orNon(username)}`,
+        `${e('price')} **Price:** ${formatListingPrice(price)}`,
+        `${e('cape')} **Capes:** ${orNon(capes)}`
+    ];
+    if (sellerId) lines.push(`${e('info')} **Seller:** <@${sellerId}>`);
+    lines.push('', `--- ${e('rank')} Rank ---`, orNon(rank));
+    const note = buildStockNote({ guild });
+    if (note) lines.push('', note);
+    return lines.join('\n');
+}
+
+module.exports = { buildStockNote, buildStockDescription, formatListingPrice };
