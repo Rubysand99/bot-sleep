@@ -10,6 +10,9 @@ Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (m
 - Bot Drew: mỗi ticket mới (ticket mua acc từ card và ticket panel) đều ping role <@&1492165813053034546>.
 - Role này được xem và nhắn trong ticket (kể cả ticket mua acc riêng tư). Bot Zin Yeah Store giữ nguyên.
 
+## 09/12 · Lệnh /khoacc
+- `/khoacc acc:<username>` khóa acc đang bán: nút BUY trên card đổi thành "Đã khóa", không ai mua được. `/khoacc acc:<username> mokhoa:true` để mở khóa. Chỉ khóa được acc đang bán (không đang có đơn, chưa bán); `/add_acc` nạp thêm thông tin không làm mất khóa (Staff/Owner).
+
 ## 09/12 · Lệnh /editaccount
 - `/editaccount acc:<username>` + ô cần sửa (`sotien`, `seller`, `rank`, `capes`, `password`, `primaryemail`, `recoverycode`, `securityemail`, `secretkey`): sửa acc đang bán, bot vẽ lại ảnh card, sửa tin nhắn card và đổi tên kênh theo giá / số cape mới (Staff/Owner). Ô trống = giữ nguyên, `NON` = xóa. Acc đang có đơn hoặc đã bán thì không sửa được.
 

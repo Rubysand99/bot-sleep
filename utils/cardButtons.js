@@ -26,6 +26,17 @@ function buildCardRow(state, username, guildId = null) {
             guide('ℹ️')
         );
     }
+    if (state === 'locked') {
+        return new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId(`locked_acc_${lower}`)
+                .setLabel('       Đã khóa       ')
+                .setEmoji('🔐')
+                .setStyle(ButtonStyle.Secondary)
+                .setDisabled(true),
+            guide('ℹ️', '      Tạm ngưng bán      ')
+        );
+    }
     if (state === 'sold') {
         return new ActionRowBuilder().addComponents(
             new ButtonBuilder()

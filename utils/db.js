@@ -163,6 +163,16 @@ async function releaseAccount(username) {
     return r.modifiedCount > 0;
 }
 
+// Khóa / mở khóa acc (nguyên tử): chỉ AVAILABLE -> LOCKED và LOCKED -> AVAILABLE. Acc LOCKED không ai mua được (claimAccount chỉ nhận AVAILABLE).
+async function lockAccount(username) {
+    const r = await col('accounts').updateOne({ _id: key(username), status: 'AVAILABLE' }, { $set: { status: 'LOCKED', lockedAt: now(), updatedAt: now() } });
+    return r.modifiedCount > 0;
+}
+async function unlockAccount(username) {
+    const r = await col('accounts').updateOne({ _id: key(username), status: 'LOCKED' }, { $set: { status: 'AVAILABLE', updatedAt: now() }, $unset: { lockedAt: '' } });
+    return r.modifiedCount > 0;
+}
+
 // Đánh dấu SOLD nguyên tử: trả về tài khoản nếu vừa chuyển sang SOLD, null nếu đã SOLD từ trước.
 async function markAccountSold(username, extra = {}) {
     return col('accounts').findOneAndUpdate(
@@ -504,7 +514,7 @@ module.exports = {
     adjustCustomerTotal,
     connect, close, withGuild, currentGuildId, knownGuildIds, MAIN_GUILD_ID,
     getAccount, findAccounts, findAccountByCardChannel, upsertAccount, updateAccount,
-    claimAccount, releaseAccount, markAccountSold, getAccountCredentials, wipeCredentials,
+    claimAccount, releaseAccount, lockAccount, unlockAccount, markAccountSold, getAccountCredentials, wipeCredentials,
     getStaffQR, saveStaffQR, getPayosChannel, savePayosChannel, hasPayosChannel, deletePayosChannel, resolveBotVersion, getUpdateNoticeState, saveUpdateNoticeState,
     getTicket, isTicketChannel, saveTicket, updateTicket, deleteTicket, listTickets, getTicketByUsername, lockTicketConfirm, claimDueAutoClose, markTicketRevenue, countOpenTicketsByBuyer,
     getSetting, saveSetting, getSettingsWithPrefix, nextLegitNumber,

@@ -507,6 +507,9 @@ async function handleBuyInner(interaction) {
     if (existing.status === 'SOLD') {
         return await interaction.reply({ content: '❌ Tài khoản này đã được bán!', flags: EPHEMERAL });
     }
+    if (existing.status === 'LOCKED') {
+        return await interaction.reply({ content: '🔐 Tài khoản này đang tạm khóa, chưa mua được!', flags: EPHEMERAL });
+    }
     if (existing.status === 'PROCESSING') {
         return await interaction.reply({
             content: '⏳ Tài khoản này hiện đang có người mở đơn giao dịch!',
@@ -1200,7 +1203,7 @@ async function handleClose(interaction) {
 // INTERACTION CREATE
 // ==========================================
 // Lệnh slash chỉ dành cho Owner/Staff
-const STAFF_RESTRICTED_COMMANDS = ['restock', 'leaderboard', 'skin', 'dang_anh', 'done', 'add_acc', 'editaccount', 'sticky', 'taokenh', 'xoakenh', 'payos'];
+const STAFF_RESTRICTED_COMMANDS = ['restock', 'leaderboard', 'skin', 'dang_anh', 'done', 'add_acc', 'editaccount', 'khoacc', 'sticky', 'taokenh', 'xoakenh', 'payos'];
 // Lệnh chỉ Owner dùng được
 const OWNER_ONLY_COMMANDS = ['staff', 'config', 'set_kenhsold', 'owner'];
 
@@ -1265,7 +1268,7 @@ async function handleInteractionInner(interaction) {
                     username: parsed.username,
                     capes: parsed.capes,
                     sellerId: keptSellerId || interaction.user.id,
-                    status: 'AVAILABLE'
+                    status: current?.status === 'LOCKED' ? 'LOCKED' : 'AVAILABLE'
                 }, parsed.credentials);
                 if (!saved) {
                     return await interaction.reply({
