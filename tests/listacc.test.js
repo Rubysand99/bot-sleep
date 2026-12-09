@@ -1,6 +1,6 @@
 // Kiểm thử /listacc: lọc, sắp xếp, cắt độ dài, không lộ thông tin đăng nhập
 const assert = require('assert');
-const { buildList, accountLine } = require('../utils/listAcc');
+const { buildList, accountLine, suggest } = require('../utils/listAcc');
 let pass = 0;
 const t = (n, f) => { f(); pass++; console.log(`  ✅ ${n}`); };
 const accs = [
@@ -28,5 +28,13 @@ t('cắt theo giới hạn ký tự', () => {
     const many = Array.from({ length: 200 }, (_, i) => ({ username: `acc${i}`, price: '100k', status: 'AVAILABLE', sellerId: '123456789012345678' }));
     const r = buildList(many, 'chuaban', 3800);
     assert.ok(r.shown < 200 && r.lines.join('\n').length <= 3800 && r.total === 200);
+});
+t('gợi ý autocomplete: chỉ acc đang bán / khóa, lọc theo chữ, tối đa 25', () => {
+    const r = suggest(accs, '');
+    assert.deepStrictEqual(r.map(x => x.value), ['abc', 'non1a2b3c']);
+    assert.ok(r[1].name.startsWith('🔐') && r[1].name.includes('NON (non1a2b3c)'));
+    assert.deepStrictEqual(suggest(accs, 'AB').map(x => x.value), ['abc']);
+    const many = Array.from({ length: 60 }, (_, i) => ({ username: `acc${i}`, status: 'AVAILABLE' }));
+    assert.strictEqual(suggest(many).length, 25);
 });
 console.log(`\n${pass} kiểm thử /listacc đạt`);

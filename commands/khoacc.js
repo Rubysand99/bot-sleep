@@ -7,8 +7,14 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('khoacc')
         .setDescription('Khóa acc đang bán (không ai mua được) hoặc mở khóa lại')
-        .addStringOption(o => o.setName('acc').setDescription('Username acc (acc không username: dùng mã non... bot báo lúc đăng)').setRequired(true))
+        .addStringOption(o => o.setName('acc').setDescription('Username acc (acc không username: dùng mã non... bot báo lúc đăng)').setRequired(true).setAutocomplete(true))
         .addBooleanOption(o => o.setName('mokhoa').setDescription('true = mở khóa acc đang bị khóa (mặc định: khóa)')),
+
+    async autocomplete(interaction) {
+        const focused = interaction.options.getFocused();
+        const accounts = await db.findAccounts({ status: { $in: ['AVAILABLE', 'LOCKED'] } });
+        await interaction.respond(require('../utils/listAcc').suggest(accounts, focused));
+    },
 
     async execute(interaction) {
         if (!checkStaffOrOwner(interaction.member)) {

@@ -10,6 +10,9 @@ Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (m
 - Bot Drew: mỗi ticket mới (ticket mua acc từ card và ticket panel) đều ping role <@&1492165813053034546>.
 - Role này được xem và nhắn trong ticket (kể cả ticket mua acc riêng tư). Bot Zin Yeah Store giữ nguyên.
 
+## 09/12 · Gợi ý acc khi gõ /editaccount, /khoacc
+- Ô `acc` của `/editaccount` và `/khoacc` giờ hiện danh sách acc đang đăng bán (kèm giá, rank; acc đang khóa có 🔐) để chọn, gõ vài chữ để lọc.
+
 ## 09/12 · Lệnh /listacc
 - `/listacc [trangthai]`: xem danh sách acc trong kho: username, giá, rank, trạng thái (đang bán / khóa / đang có đơn / đã bán) và người bán, kèm số lượng từng trạng thái. Mặc định hiện acc chưa bán; không hiện thông tin đăng nhập (Staff/Owner).
 

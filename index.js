@@ -1220,6 +1220,15 @@ async function featureOff(interaction) {
 async function handleInteractionInner(interaction) {
     try {
         if (interaction.guildId && !profile.guildAllowed(interaction.guildId)) return;   // ALLOWED_GUILD_IDS: bỏ qua server lạ
+        // Gợi ý khi gõ ô nhập (autocomplete): chỉ Staff / Owner, lỗi thì bỏ qua
+        if (interaction.isAutocomplete?.()) {
+            try {
+                const cmd = client.commands.get(interaction.commandName);
+                if (cmd?.autocomplete && profile.commandEnabled(interaction.commandName) && checkStaffOrOwner(interaction.member)) await cmd.autocomplete(interaction);
+                else await interaction.respond([]);
+            } catch (err) { await interaction.respond([]).catch(() => null); }
+            return;
+        }
         if (interaction.isChatInputCommand()) {
             if (!profile.commandEnabled(interaction.commandName)) return await featureOff(interaction);
             if (OWNER_ONLY_COMMANDS.includes(interaction.commandName) && !isOwnerId(interaction.user?.id, interaction.guild)) {

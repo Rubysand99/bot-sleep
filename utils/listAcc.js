@@ -38,4 +38,20 @@ function buildList(accounts, filter = 'chuaban', maxChars = 3800) {
     return { lines, total: rows.length, shown: lines.length, counts };
 }
 
-module.exports = { buildList, accountLine, STATUS_LABEL, FILTERS };
+// Gợi ý khi gõ ô `acc` (autocomplete): acc đang bán (+ đang khóa), lọc theo chữ đã gõ, tối đa 25 gợi ý, tên <= 100 ký tự
+function suggest(accounts, query = '') {
+    const q = String(query || '').trim().toLowerCase();
+    return accounts
+        .filter(a => a.status === 'AVAILABLE' || a.status === 'LOCKED')
+        .filter(a => !q || String(a.username).toLowerCase().includes(q))
+        .sort((x, y) => (ORDER[x.status] ?? 9) - (ORDER[y.status] ?? 9) || String(x.username).localeCompare(String(y.username)))
+        .slice(0, 25)
+        .map(a => {
+            const nonKey = /^non[0-9a-f]{6}$/.test(String(a.username || ''));
+            const rank = a.rank && String(a.rank).toUpperCase() !== 'NON' ? ` · ${a.rank}` : '';
+            const label = `${a.status === 'LOCKED' ? '🔐 ' : ''}${nonKey ? `NON (${a.username})` : a.username} · ${a.price ? formatPriceDisplay(a.price) : '?'}${rank}`;
+            return { name: label.slice(0, 100), value: String(a.username).slice(0, 100) };
+        });
+}
+
+module.exports = { suggest, buildList, accountLine, STATUS_LABEL, FILTERS };

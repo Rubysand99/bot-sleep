@@ -15,7 +15,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('editaccount')
         .setDescription('Sửa thông tin acc đang bán (giá, rank, capes, người bán, đăng nhập) và cập nhật lại card')
-        .addStringOption(o => o.setName('acc').setDescription('Username acc cần sửa (acc không username: dùng mã non... bot báo lúc đăng)').setRequired(true))
+        .addStringOption(o => o.setName('acc').setDescription('Username acc cần sửa (acc không username: dùng mã non... bot báo lúc đăng)').setRequired(true).setAutocomplete(true))
         .addStringOption(o => o.setName('sotien').setDescription('Giá mới (vd: 100k, 1.2M)'))
         .addUserOption(o => o.setName('seller').setDescription('Người bán mới (Owner, Staff hoặc Seller)'))
         .addStringOption(o => o.setName('rank').setDescription('Rank mới (NON = xóa rank)'))
@@ -25,6 +25,12 @@ module.exports = {
         .addStringOption(o => o.setName('securityemail').setDescription('Security Email mới (NON = xóa)'))
         .addStringOption(o => o.setName('password').setDescription('Password mới (NON = xóa)'))
         .addStringOption(o => o.setName('secretkey').setDescription('Secret Key mới (NON = xóa)')),
+
+    async autocomplete(interaction) {
+        const focused = interaction.options.getFocused();
+        const accounts = await db.findAccounts({ status: { $in: ['AVAILABLE', 'LOCKED'] } });
+        await interaction.respond(require('../utils/listAcc').suggest(accounts, focused));
+    },
 
     async execute(interaction) {
         if (!checkStaffOrOwner(interaction.member)) {
