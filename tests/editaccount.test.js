@@ -1,6 +1,6 @@
 // Kiểm thử gom thay đổi của /editaccount
 const assert = require('assert');
-const { buildEditPatch, normCapes } = require('../utils/editAccount');
+const { buildEditPatch, normCapes, stockChannelName, STOCK_NAME_RE, USERNAME_RE } = require('../utils/editAccount');
 let pass = 0;
 const t = (n, f) => { f(); pass++; console.log(`  ✅ ${n}`); };
 const acc = { username: 'abc', price: '100k', rank: 'NON', capes: 'Migrator', sellerId: '1' };
@@ -29,5 +29,15 @@ t('đăng nhập: chỉ ô được nhập, NON = xóa ô đó', () => {
     assert.deepStrictEqual(r.credentials, { password: 'p@ss', secretKey: '' });
     assert.deepStrictEqual(r.changed, ['credentials']);
     assert.deepStrictEqual(r.patch, {});
+});
+t('tên kênh stock: ✅・160k・4-username account mc', () => {
+    assert.strictEqual(stockChannelName('✅', '160k', 4, 'Steve'), '✅・160k・4-Steve account mc');
+    assert.strictEqual(stockChannelName('⌛', '1.2M', 0, 'non1a2b3c'), '⌛・1.2M・0-NON account mc');
+    assert.strictEqual(stockChannelName('✅', '160k', 4, ''), '✅・160k・4-NON account mc');
+    assert.ok(STOCK_NAME_RE.test('✅・190k・3-cape') && STOCK_NAME_RE.test('⌛・160k・4-Steve account mc') && STOCK_NAME_RE.test('✅・160k・4-steve-account-mc'));
+    assert.ok(!STOCK_NAME_RE.test('❌・190k・3-cape') && !STOCK_NAME_RE.test('chat-chung'));
+});
+t('username mới hợp lệ: 1-16 ký tự chữ, số, _', () => {
+    assert.ok(USERNAME_RE.test('Steve_01') && !USERNAME_RE.test('co dau') && !USERNAME_RE.test('a'.repeat(17)) && !USERNAME_RE.test(''));
 });
 console.log(`\n${pass} kiểm thử /editaccount đạt`);

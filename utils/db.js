@@ -173,6 +173,37 @@ async function unlockAccount(username) {
     return r.modifiedCount > 0;
 }
 
+// Đổi username (mã acc) của acc đang bán / đang khóa. Giữ trạng thái, thông tin đăng nhập, card. Không đổi được khi đang có đơn / đã bán.
+// Trả về { ok, reason?: 'busy' | 'exists', status }
+async function renameAccount(oldName, newName) {
+    const oldId = key(oldName), newId = key(newName);
+    if (!oldId || !newId) return { ok: false, reason: 'busy' };
+    if (oldId === newId) {
+        const same = await col('accounts').findOne({ _id: oldId }, NO_CREDS);
+        if (same && (same.status === 'AVAILABLE' || same.status === 'LOCKED')) {
+            await col('accounts').updateOne({ _id: oldId }, { $set: { username: String(newName), updatedAt: now() } });
+            return { ok: true, status: same.status };
+        }
+        return { ok: false, reason: 'busy' };
+    }
+    // Giữ chỗ nguyên tử: trong lúc đổi tên không ai bấm BUY được (BUY chỉ nhận AVAILABLE)
+    const doc = await col('accounts').findOneAndUpdate(
+        { _id: oldId, status: { $in: ['AVAILABLE', 'LOCKED'] } },
+        { $set: { status: 'RENAMING', updatedAt: now() } },
+        { returnDocument: 'before' }
+    );
+    if (!doc) return { ok: false, reason: 'busy' };
+    try {
+        await col('accounts').insertOne({ ...doc, _id: newId, username: String(newName), updatedAt: now() });
+    } catch (err) {
+        await col('accounts').updateOne({ _id: oldId }, { $set: { status: doc.status } });
+        if (err && err.code === 11000) return { ok: false, reason: 'exists' };
+        throw err;
+    }
+    await col('accounts').deleteOne({ _id: oldId });
+    return { ok: true, status: doc.status };
+}
+
 // Đánh dấu SOLD nguyên tử: trả về tài khoản nếu vừa chuyển sang SOLD, null nếu đã SOLD từ trước.
 async function markAccountSold(username, extra = {}) {
     return col('accounts').findOneAndUpdate(
@@ -514,7 +545,7 @@ module.exports = {
     adjustCustomerTotal,
     connect, close, withGuild, currentGuildId, knownGuildIds, MAIN_GUILD_ID,
     getAccount, findAccounts, findAccountByCardChannel, upsertAccount, updateAccount,
-    claimAccount, releaseAccount, lockAccount, unlockAccount, markAccountSold, getAccountCredentials, wipeCredentials,
+    claimAccount, releaseAccount, lockAccount, unlockAccount, renameAccount, markAccountSold, getAccountCredentials, wipeCredentials,
     getStaffQR, saveStaffQR, getPayosChannel, savePayosChannel, hasPayosChannel, deletePayosChannel, resolveBotVersion, getUpdateNoticeState, saveUpdateNoticeState,
     getTicket, isTicketChannel, saveTicket, updateTicket, deleteTicket, listTickets, getTicketByUsername, lockTicketConfirm, claimDueAutoClose, markTicketRevenue, countOpenTicketsByBuyer,
     getSetting, saveSetting, getSettingsWithPrefix, nextLegitNumber,

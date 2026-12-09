@@ -6,7 +6,7 @@ const { formatPriceDisplay } = require('../utils/money');
 const { buildCardRow } = require('../utils/cardButtons');
 const { buildStockNote } = require('../utils/stockNote');
 const { checkStaffOrOwner, canSell } = require('../utils/permissions');
-const { buildEditPatch, CRED_FIELDS } = require('../utils/editAccount');
+const { buildEditPatch, CRED_FIELDS, stockChannelName, STOCK_NAME_RE, USERNAME_RE } = require('../utils/editAccount');
 
 const NON_KEY_RE = /^non[0-9a-f]{6}$/;
 const displayUsername = (name) => (NON_KEY_RE.test(String(name || '')) ? 'NON' : String(name || 'N/A'));
@@ -17,6 +17,7 @@ module.exports = {
         .setDescription('Sửa thông tin acc đang bán (giá, rank, capes, người bán, đăng nhập) và cập nhật lại card')
         .addStringOption(o => o.setName('acc').setDescription('Username acc cần sửa (acc không username: dùng mã non... bot báo lúc đăng)').setRequired(true).setAutocomplete(true))
         .addStringOption(o => o.setName('sotien').setDescription('Giá mới (vd: 100k, 1.2M)'))
+        .addStringOption(o => o.setName('username').setDescription('Username mới của acc (1-16 ký tự: chữ, số, _)'))
         .addUserOption(o => o.setName('seller').setDescription('Người bán mới (Owner, Staff hoặc Seller)'))
         .addStringOption(o => o.setName('rank').setDescription('Rank mới (NON = xóa rank)'))
         .addStringOption(o => o.setName('capes').setDescription('Cape mới, cách nhau bằng dấu phẩy (NON = xóa hết)'))
@@ -57,24 +58,37 @@ module.exports = {
             };
             for (const f of CRED_FIELDS) input[f] = interaction.options.getString(f.toLowerCase());
             const { patch, credentials, changed } = buildEditPatch(account, input);
-            if (!changed.length) return await interaction.editReply({ content: '⚠️ Bạn chưa nhập gì để sửa. Điền ít nhất 1 ô (sotien, seller, rank, capes, password...).' });
+            const newName = (interaction.options.getString('username') || '').trim();
+            if (!changed.length && !newName) return await interaction.editReply({ content: '⚠️ Bạn chưa nhập gì để sửa. Điền ít nhất 1 ô (sotien, username, seller, rank, capes, password...).' });
+
+            // Đổi username: đổi mã acc (nút BUY, kho, thông tin đăng nhập đi theo)
+            let acctKey = account.username;
+            if (newName && newName !== account.username) {
+                if (!USERNAME_RE.test(newName)) return await interaction.editReply({ content: '❌ Username mới chỉ gồm chữ, số, dấu _ và dài 1-16 ký tự.' });
+                const res = await db.renameAccount(account.username, newName);
+                if (!res.ok) {
+                    return await interaction.editReply({ content: res.reason === 'exists' ? `❌ Username \`${newName}\` đã có trong kho.` : '⏳ Acc vừa có người mở đơn hoặc đã bán, chưa đổi tên được.' });
+                }
+                acctKey = newName;
+                changed.push('username');
+            }
 
             // Đăng nhập: trộn với thông tin đã lưu (ô nào không nhập thì giữ nguyên)
             if (credentials) {
-                const old = (await db.getAccountCredentials(account.username).catch(() => null)) || {};
+                const old = (await db.getAccountCredentials(acctKey).catch(() => null)) || {};
                 const merged = { ...old, ...credentials };
-                const ok = await db.upsertAccount({ username: account.username }, merged);
+                const ok = await db.upsertAccount({ username: acctKey }, merged);
                 if (!ok) return await interaction.editReply({ content: '⏳ Acc vừa có người mở đơn, chưa sửa được.' });
                 // Ô bị xóa hết (NON cho mọi ô): upsertAccount bỏ qua object rỗng, nên ghi lại cờ cho đúng
-                if (!Object.values(merged).some(Boolean)) await db.updateAccount(account.username, { hasCredentials: false });
+                if (!Object.values(merged).some(Boolean)) await db.updateAccount(acctKey, { hasCredentials: false });
             }
-            if (Object.keys(patch).length) await db.updateAccount(account.username, patch);
+            if (Object.keys(patch).length) await db.updateAccount(acctKey, patch);
 
             // Vẽ lại card + sửa tin nhắn card (nếu thay đổi phần hiển thị)
-            const view = changed.filter(c => ['price', 'rank', 'capes', 'seller'].includes(c));
+            const view = changed.filter(c => ['price', 'rank', 'capes', 'seller', 'username'].includes(c));
             let cardNote = '';
             if (view.length && account.cardChannelId && account.cardMessageId) {
-                const fresh = { ...account, ...patch };
+                const fresh = { ...account, ...patch, username: acctKey };
                 try {
                     const botUser = interaction.client.user;
                     const card = await cardGif.renderStockCard({
@@ -92,12 +106,11 @@ module.exports = {
                             .setDescription(`${emojis.text('info', interaction.guildId)} **Seller:** <@${fresh.sellerId}>` + (stockNote ? `\n\n${stockNote}` : ''))
                             .setImage(`attachment://${card.name}`)
                             .setColor('#2b2d31');
-                        await msg.edit({ embeds: [embed], files: [new AttachmentBuilder(card.buffer, { name: card.name })], attachments: [], components: msg.components });
-                        // Tên kênh dạng ✅・giá・N-cape: đổi theo giá / số cape mới
-                        if (channel && /^[✅⌛]・.*・\d+-cape$/u.test(channel.name || '') && (view.includes('price') || view.includes('capes'))) {
-                            const state = channel.name.startsWith('⌛') ? '⌛' : '✅';
-                            const n = emojisCount(fresh.capes);
-                            channel.setName(`${state}・${formatPriceDisplay(fresh.price)}・${n}-cape`).catch(() => null);
+                        await msg.edit({ embeds: [embed], files: [new AttachmentBuilder(card.buffer, { name: card.name })], attachments: [], components: view.includes('username') ? [buildCardRow(account.status === 'LOCKED' ? 'locked' : 'available', acctKey, interaction.guildId)] : msg.components });
+                        // Tên kênh dạng ✅・160k・4-username account mc: đổi theo giá / số cape / username mới
+                        if (channel && STOCK_NAME_RE.test(channel.name || '') && (view.includes('price') || view.includes('capes') || view.includes('username'))) {
+                            const icon = channel.name.startsWith('⌛') ? '⌛' : '✅';
+                            channel.setName(stockChannelName(icon, formatPriceDisplay(fresh.price), emojisCount(fresh.capes), fresh.username)).catch(() => null);
                         }
                     }
                 } catch (err) {
@@ -105,9 +118,9 @@ module.exports = {
                     cardNote = '\n⚠️ Đã lưu thay đổi nhưng cập nhật ảnh card bị lỗi.';
                 }
             }
-            const names = { price: 'giá', rank: 'rank', capes: 'capes', seller: 'người bán', credentials: 'thông tin đăng nhập' };
+            const names = { price: 'giá', rank: 'rank', capes: 'capes', seller: 'người bán', credentials: 'thông tin đăng nhập', username: 'username' };
             await interaction.editReply({
-                content: `✅ Đã sửa acc \`${account.username}\`: ${changed.map(c => names[c] || c).join(', ')}.${cardNote}`,
+                content: `✅ Đã sửa acc \`${acctKey}\`: ${changed.map(c => names[c] || c).join(', ')}.${cardNote}`,
                 allowedMentions: { parse: [] }
             });
         } catch (err) {

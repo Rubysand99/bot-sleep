@@ -10,6 +10,10 @@ Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (m
 - Bot Drew: mỗi ticket mới (ticket mua acc từ card và ticket panel) đều ping role <@&1492165813053034546>.
 - Role này được xem và nhắn trong ticket (kể cả ticket mua acc riêng tư). Bot Zin Yeah Store giữ nguyên.
 
+## 10/12 · Tên kênh stock mới + /editaccount đổi được username
+- Kênh stock tạo mới có dạng `✅・160k・4-<username> account mc` (acc không username ghi `NON`).
+- `/editaccount` có thêm ô `username`: đổi tên acc, bot vẽ lại card, đổi nút BUY theo tên mới và đổi tên kênh. Khi sửa giá / cape / username, tên kênh cũ (`…・4-cape`) cũng được đổi sang kiểu mới.
+
 ## 09/12 · Gợi ý acc khi gõ /editaccount, /khoacc
 - Ô `acc` của `/editaccount` và `/khoacc` giờ hiện danh sách acc đang đăng bán (kèm giá, rank; acc đang khóa có 🔐) để chọn, gõ vài chữ để lọc.
 

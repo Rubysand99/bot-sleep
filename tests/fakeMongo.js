@@ -5,6 +5,7 @@ function matchValue(docVal, cond) {
     if (cond && typeof cond === 'object' && !Array.isArray(cond) && !(cond instanceof RegExp)) {
         return Object.entries(cond).every(([op, v]) => {
             if (op === '$ne') return docVal !== v;
+            if (op === '$in') return v.includes(docVal);
             if (op === '$lte') return docVal <= v;
             if (op === '$regex') return new RegExp(v).test(String(docVal));
             throw new Error('Toán tử filter chưa hỗ trợ: ' + op);
@@ -81,6 +82,12 @@ class FakeCollection {
         }
         if (opts.upsert) { this._upsertDoc(filter, update); return { matchedCount: 0, modifiedCount: 0, upsertedCount: 1 }; }
         return { matchedCount: 0, modifiedCount: 0, upsertedCount: 0 };
+    }
+
+    async insertOne(doc) {
+        if (this.docs.some(d => d._id === doc._id)) { const e = new Error('E11000 duplicate key'); e.code = 11000; throw e; }
+        this.docs.push(clone(doc));
+        return { insertedId: doc._id };
     }
 
     async replaceOne(filter, doc, opts = {}) {

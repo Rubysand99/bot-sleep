@@ -19,6 +19,7 @@ const { canSell } = require('../utils/permissions');
 const { cfg } = require('../utils/runtime');
 const { buildStockNote } = require('../utils/stockNote');
 const { parseAccountFields } = require('../utils/accountForm');
+const { stockChannelName } = require('../utils/editAccount');
 const crypto = require('crypto');
 
 const EMOJI_RE = /<(?:a)?:[a-zA-Z0-9_]+:[0-9]+>/g;
@@ -177,7 +178,7 @@ async function runStock(interaction) {
             const priceDisplay = formatPriceDisplay(price);
 
             // Xác định vị trí đăng (danh mục STOCK_ID: tạo kênh mới theo giá; kênh: đăng thẳng; chưa đặt: đăng tại chỗ)
-            const { targetChannel, isDifferentChannel } = await resolveStockTarget(interaction, `✅・${priceDisplay}・${capeCount}-cape`, { createChannel });
+            const { targetChannel, isDifferentChannel } = await resolveStockTarget(interaction, stockChannelName('✅', priceDisplay, capeCount, username), { createChannel });
 
             let replyMessage;
             if (isDifferentChannel) {
