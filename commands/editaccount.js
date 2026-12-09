@@ -1,0 +1,119 @@
+const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder } = require('discord.js');
+const cardGif = require('../utils/cardGif');
+const db = require('../utils/db');
+const emojis = require('../utils/emojis');
+const { formatPriceDisplay } = require('../utils/money');
+const { buildCardRow } = require('../utils/cardButtons');
+const { buildStockNote } = require('../utils/stockNote');
+const { checkStaffOrOwner, canSell } = require('../utils/permissions');
+const { buildEditPatch, CRED_FIELDS } = require('../utils/editAccount');
+
+const NON_KEY_RE = /^non[0-9a-f]{6}$/;
+const displayUsername = (name) => (NON_KEY_RE.test(String(name || '')) ? 'NON' : String(name || 'N/A'));
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('editaccount')
+        .setDescription('Sửa thông tin acc đang bán (giá, rank, capes, người bán, đăng nhập) và cập nhật lại card')
+        .addStringOption(o => o.setName('acc').setDescription('Username acc cần sửa (acc không username: dùng mã non... bot báo lúc đăng)').setRequired(true))
+        .addStringOption(o => o.setName('sotien').setDescription('Giá mới (vd: 100k, 1.2M)'))
+        .addUserOption(o => o.setName('seller').setDescription('Người bán mới (Owner, Staff hoặc Seller)'))
+        .addStringOption(o => o.setName('rank').setDescription('Rank mới (NON = xóa rank)'))
+        .addStringOption(o => o.setName('capes').setDescription('Cape mới, cách nhau bằng dấu phẩy (NON = xóa hết)'))
+        .addStringOption(o => o.setName('primaryemail').setDescription('Primary Email mới (NON = xóa)'))
+        .addStringOption(o => o.setName('recoverycode').setDescription('Recovery Code mới (NON = xóa)'))
+        .addStringOption(o => o.setName('securityemail').setDescription('Security Email mới (NON = xóa)'))
+        .addStringOption(o => o.setName('password').setDescription('Password mới (NON = xóa)'))
+        .addStringOption(o => o.setName('secretkey').setDescription('Secret Key mới (NON = xóa)')),
+
+    async execute(interaction) {
+        if (!checkStaffOrOwner(interaction.member)) {
+            return await interaction.reply({ content: '❌ Lệnh này chỉ dành cho Staff hoặc Owner!', allowedMentions: { parse: [] } });
+        }
+        await interaction.deferReply();
+        try {
+            const key = (interaction.options.getString('acc') || '').trim();
+            const account = await db.getAccount(key);
+            if (!account) return await interaction.editReply({ content: `❌ Không tìm thấy acc \`${key}\` trong kho.` });
+            if (account.status === 'PROCESSING') return await interaction.editReply({ content: '⏳ Acc này đang có đơn giao dịch, chưa sửa được.' });
+            if (account.status === 'SOLD') return await interaction.editReply({ content: '❌ Acc này đã bán, không sửa được.' });
+
+            const sellerUser = interaction.options.getUser('seller');
+            if (sellerUser) {
+                const m = await interaction.guild.members.fetch(sellerUser.id).catch(() => null);
+                if (!canSell(m)) return await interaction.editReply({ content: `❌ <@${sellerUser.id}> không phải Owner / Staff / Seller nên không thể đứng bán!`, allowedMentions: { parse: [] } });
+            }
+            const input = {
+                price: interaction.options.getString('sotien'),
+                rank: interaction.options.getString('rank'),
+                capes: interaction.options.getString('capes'),
+                sellerId: sellerUser?.id || null
+            };
+            for (const f of CRED_FIELDS) input[f] = interaction.options.getString(f.toLowerCase());
+            const { patch, credentials, changed } = buildEditPatch(account, input);
+            if (!changed.length) return await interaction.editReply({ content: '⚠️ Bạn chưa nhập gì để sửa. Điền ít nhất 1 ô (sotien, seller, rank, capes, password...).' });
+
+            // Đăng nhập: trộn với thông tin đã lưu (ô nào không nhập thì giữ nguyên)
+            if (credentials) {
+                const old = (await db.getAccountCredentials(account.username).catch(() => null)) || {};
+                const merged = { ...old, ...credentials };
+                const ok = await db.upsertAccount({ username: account.username }, merged);
+                if (!ok) return await interaction.editReply({ content: '⏳ Acc vừa có người mở đơn, chưa sửa được.' });
+                // Ô bị xóa hết (NON cho mọi ô): upsertAccount bỏ qua object rỗng, nên ghi lại cờ cho đúng
+                if (!Object.values(merged).some(Boolean)) await db.updateAccount(account.username, { hasCredentials: false });
+            }
+            if (Object.keys(patch).length) await db.updateAccount(account.username, patch);
+
+            // Vẽ lại card + sửa tin nhắn card (nếu thay đổi phần hiển thị)
+            const view = changed.filter(c => ['price', 'rank', 'capes', 'seller'].includes(c));
+            let cardNote = '';
+            if (view.length && account.cardChannelId && account.cardMessageId) {
+                const fresh = { ...account, ...patch };
+                try {
+                    const botUser = interaction.client.user;
+                    const card = await cardGif.renderStockCard({
+                        username: displayUsername(fresh.username), price: fresh.price || '', rank: fresh.rank || 'NON', capes: fresh.capes || '',
+                        botName: botUser?.displayName || botUser?.username || 'BOT',
+                        botAvatarUrl: botUser?.displayAvatarURL?.({ extension: 'png', size: 128 }) || null
+                    });
+                    const channel = await interaction.client.channels.fetch(account.cardChannelId).catch(() => null);
+                    const msg = channel ? await channel.messages.fetch(account.cardMessageId).catch(() => null) : null;
+                    if (!msg) {
+                        cardNote = '\n⚠️ Không tìm thấy tin nhắn card cũ nên chưa cập nhật ảnh (dữ liệu đã lưu).';
+                    } else {
+                        const stockNote = buildStockNote({ guild: interaction.guild });
+                        const embed = new EmbedBuilder()
+                            .setDescription(`${emojis.text('info', interaction.guildId)} **Seller:** <@${fresh.sellerId}>` + (stockNote ? `\n\n${stockNote}` : ''))
+                            .setImage(`attachment://${card.name}`)
+                            .setColor('#2b2d31');
+                        await msg.edit({ embeds: [embed], files: [new AttachmentBuilder(card.buffer, { name: card.name })], attachments: [], components: msg.components });
+                        // Tên kênh dạng ✅・giá・N-cape: đổi theo giá / số cape mới
+                        if (channel && /^[✅⌛]・.*・\d+-cape$/u.test(channel.name || '') && (view.includes('price') || view.includes('capes'))) {
+                            const state = channel.name.startsWith('⌛') ? '⌛' : '✅';
+                            const n = emojisCount(fresh.capes);
+                            channel.setName(`${state}・${formatPriceDisplay(fresh.price)}・${n}-cape`).catch(() => null);
+                        }
+                    }
+                } catch (err) {
+                    console.error('[LỖI EDITACCOUNT CARD]:', err);
+                    cardNote = '\n⚠️ Đã lưu thay đổi nhưng cập nhật ảnh card bị lỗi.';
+                }
+            }
+            const names = { price: 'giá', rank: 'rank', capes: 'capes', seller: 'người bán', credentials: 'thông tin đăng nhập' };
+            await interaction.editReply({
+                content: `✅ Đã sửa acc \`${account.username}\`: ${changed.map(c => names[c] || c).join(', ')}.${cardNote}`,
+                allowedMentions: { parse: [] }
+            });
+        } catch (err) {
+            console.error('[LỖI EDITACCOUNT]:', err);
+            await interaction.editReply({ content: `❌ Đã xảy ra lỗi: ${err.message}` }).catch(() => null);
+        }
+    }
+};
+
+function emojisCount(capes) {
+    const t = String(capes || '').trim();
+    if (!t) return 0;
+    const em = t.match(/<a?:[a-zA-Z0-9_]+:[0-9]+>/g);
+    return em ? new Set(em).size : t.split(/[,\n]+/).map(x => x.trim()).filter(Boolean).length;
+}

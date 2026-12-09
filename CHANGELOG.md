@@ -10,6 +10,9 @@ Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (m
 - Bot Drew: mỗi ticket mới (ticket mua acc từ card và ticket panel) đều ping role <@&1492165813053034546>.
 - Role này được xem và nhắn trong ticket (kể cả ticket mua acc riêng tư). Bot Zin Yeah Store giữ nguyên.
 
+## 09/12 · Lệnh /editaccount
+- `/editaccount acc:<username>` + ô cần sửa (`sotien`, `seller`, `rank`, `capes`, `password`, `primaryemail`, `recoverycode`, `securityemail`, `secretkey`): sửa acc đang bán, bot vẽ lại ảnh card, sửa tin nhắn card và đổi tên kênh theo giá / số cape mới (Staff/Owner). Ô trống = giữ nguyên, `NON` = xóa. Acc đang có đơn hoặc đã bán thì không sửa được.
+
 ## 05/12 · Bảng .bxh tự cập nhật mỗi giờ
 - Bảng gửi bằng `.bxh` giờ được nhớ và tự cập nhật mỗi 1 giờ, khi có đơn mới và khi bot khởi động. Nút Làm mới để cập nhật tay.
 - Mỗi server chỉ tự cập nhật bảng đăng gần nhất (`.bxh` hoặc `/leaderboard`).
