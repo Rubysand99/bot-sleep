@@ -1,0 +1,63 @@
+// Kiểm thử thông báo /restock theo mẫu THÔNG BÁO RESTOCK
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+process.env.BOT_PROFILE = 'cartone';
+const r = require('../utils/restock');
+
+let pass = 0;
+const tests = [];
+const t = (name, fn) => tests.push([name, fn]);
+
+const guild = { id: 'G1', iconURL: () => 'https://cdn/icon.png', channels: { cache: new Map([['1574313882846101524', {}]]) } };
+
+t('tiêu đề, emoji cube, logo server, câu mặc định, danh sách kênh, Note, GIF', () => {
+    const e = r.buildRestockEmbed({ guild, channelIds: ['111111111111111111', '222222222222222222'], hasBanner: true }).toJSON();
+    assert.ok(e.description.includes('RESTOCK — ZIN YEAH STORE'));
+    assert.ok(e.description.includes('<a:88103minecraftcube:1580207948993658960> **DANH SÁCH MỤC NHẬP LẠI:**'));
+    assert.ok(e.description.includes(r.DEFAULT_TEXT));
+    assert.ok(e.description.includes('> ➡️ <#111111111111111111>\n> ➡️ <#222222222222222222>'));
+    assert.ok(e.description.includes('> ⚠️ **Lưu ý:** <#1574313882846101524>') || /> .* \*\*Lưu ý:\*\* <#1574313882846101524>/.test(e.description));
+    assert.ok(!/discord\.gg/.test(e.description), 'không có link mời');
+    assert.strictEqual(e.thumbnail.url, 'https://cdn/icon.png');
+    assert.strictEqual(e.image.url, `attachment://${r.BANNER_NAME}`);
+    assert.ok(e.footer.text.includes('Cập nhật tự động'));
+});
+t('lời nhắn riêng thay câu mặc định; không có GIF thì không có ảnh', () => {
+    const e = r.buildRestockEmbed({ guild, channelIds: [], text: 'Hàng mới về!' }).toJSON();
+    assert.ok(e.description.includes('*Hàng mới về!*') && !e.description.includes(r.DEFAULT_TEXT));
+    assert.ok(e.description.includes('chưa có acc'));
+    assert.ok(!e.image);
+});
+t('quá nhiều kênh: cắt bớt, mô tả không vượt giới hạn', () => {
+    const ids = Array.from({ length: 300 }, (_, i) => String(100000000000000000n + BigInt(i)));
+    const e = r.buildRestockEmbed({ guild, channelIds: ids }).toJSON();
+    assert.ok(e.description.length <= 4096);
+    assert.ok(/và \d+ kênh khác/.test(e.description));
+});
+t('GIF: tải 1 lần rồi dùng file đã lưu; link hết hạn thì xin link mới', async () => {
+    const backup = fs.existsSync(r.CACHE_FILE) ? fs.readFileSync(r.CACHE_FILE) : null;
+    try {
+        if (fs.existsSync(r.CACHE_FILE)) fs.unlinkSync(r.CACHE_FILE);
+        const calls = [];
+        const gif = Buffer.alloc(500, 7);
+        const client = { rest: { post: async (route, { body }) => { calls.push(route); return { refreshed_urls: [{ original: body.attachment_urls[0], refreshed: 'https://cdn.discordapp.com/new.gif' }] }; } } };
+        const axiosGet = async (url) => { calls.push(url); if (url.endsWith('new.gif')) return { data: gif }; throw new Error('404'); };
+        const buf = await r.loadBanner(client, { axiosGet });
+        assert.ok(buf && buf.equals(gif));
+        assert.ok(calls.includes('/attachments/refresh-urls'));
+        const again = await r.loadBanner(client, { axiosGet: async () => { throw new Error('không được gọi'); } });
+        assert.ok(again.equals(gif), 'dùng file đã lưu');
+    } finally {
+        if (backup) fs.writeFileSync(r.CACHE_FILE, backup); else if (fs.existsSync(r.CACHE_FILE)) fs.unlinkSync(r.CACHE_FILE);
+    }
+});
+
+(async () => {
+    for (const [name, fn] of tests) {
+        try { await fn(); pass++; console.log(`  ✅ ${name}`); }
+        catch (e) { console.log(`  ❌ ${name}\n     ${e.stack}`); process.exitCode = 1; }
+    }
+    console.log(`\n${pass}/${tests.length} kiểm thử /restock đạt`);
+})();

@@ -29,6 +29,7 @@ const SLOTS = [
     { key: 'settings', label: 'Dòng "Cách đổi thông tin" (Note)', kind: 'text', fallback: '⚙️', def: () => C.EMOJI_SETTINGS },
     { key: 'key',      label: 'Dòng "Nếu có 2fa" (Note)',        kind: 'text', fallback: '🔑', def: () => C.EMOJI_KEY },
     { key: 'warning',  label: 'Dòng "Lưu ý" (Note)',             kind: 'text', fallback: '⚠️', def: () => C.EMOJI_WARNING },
+    { key: 'restock',  label: 'Thông báo /restock (tiêu đề, danh sách)', kind: 'text', fallback: '🧊', def: () => C.EMOJI_RESTOCK },
     ...[0, 1, 2, 3, 4].map(legitSlot)
 ];
 const slotOf = (key) => SLOTS.find(s => s.key === key) || null;

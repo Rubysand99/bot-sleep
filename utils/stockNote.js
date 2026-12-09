@@ -10,6 +10,20 @@ const { parseAmount } = require('./money');
 
 const fromEnvTrim = (name) => { const v = process.env[name]; return v && v.trim() ? v.trim() : ''; };
 
+const noteLines = (rows) => rows.filter(([, , id]) => id && /^\d{17,20}$/.test(id)).map(([icon, label, id]) => `${icon} **${label}:** <#${id}>`);
+
+// Các dòng kênh của khối Note (không có tiêu đề / ghi chú), dùng lại ở thông báo /restock
+function stockNoteRows({ guild }) {
+    const gid = guild?.id || null;
+    const chId = (envName, ...alsoCfg) => cfg(envName, guild) || alsoCfg.map(n => cfg(n, guild)).find(Boolean) || '';
+    return noteLines([
+        ['📜', 'Điều khoản', chId('BILL_KENH_DIEUKHOAN')],
+        [emojis.text('settings', gid), 'Cách đổi thông tin', chId('BILL_KENH_DOITHONGTIN')],
+        [emojis.text('key', gid), 'Nếu có 2fa', chId('BILL_KENH_2FA', 'KENH_2FA')],
+        [emojis.text('warning', gid), 'Lưu ý', chId('BILL_KENH_LUUY')]
+    ]);
+}
+
 function buildStockNote({ guild }) {
     const gid = guild?.id || null;
     const E = {
@@ -23,8 +37,7 @@ function buildStockNote({ guild }) {
         [E.key, 'Nếu có 2fa', chId('BILL_KENH_2FA', 'KENH_2FA')],
         [E.warning, 'Lưu ý', chId('BILL_KENH_LUUY')]
     ];
-    const lines = [];
-    for (const [icon, label, id] of rows) if (id && /^\d{17,20}$/.test(id)) lines.push(`${icon} **${label}:** <#${id}>`);
+    const lines = noteLines(rows);
     const extra = fromEnvTrim('BILL_NOTE');
     if (extra) lines.push('', extra);
     if (!lines.length) return '';
@@ -54,4 +67,4 @@ function buildStockDescription({ guild, username, price, capes, rank, sellerId }
     return lines.join('\n');
 }
 
-module.exports = { buildStockNote, buildStockDescription, formatListingPrice };
+module.exports = { buildStockNote, stockNoteRows, buildStockDescription, formatListingPrice };

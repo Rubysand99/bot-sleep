@@ -1,0 +1,79 @@
+// Thông báo /restock theo mẫu "THÔNG BÁO RESTOCK": logo server, danh sách kênh stock, khối Note, GIF to bên dưới.
+// GIF lấy từ RESTOCK_GIF (mặc định link bên dưới), tải 1 lần rồi lưu ở data/restock-banner.gif để link Discord hết hạn vẫn dùng được.
+const fs = require('fs');
+const path = require('path');
+const { EmbedBuilder } = require('discord.js');
+const profile = require('./profile');
+const { stockNoteRows } = require('./stockNote');
+
+const emojis = require('./emojis');
+const DEFAULT_GIF = 'https://cdn.discordapp.com/attachments/1501883287902355516/1580351298379980944/C982C902-E51A-4AC5-874A-B37BBB611604.gif?ex=6b1b2857&is=6b19d6d7&hm=00081f1cb0bb4dedb1f97e1002486f679cfe23a38ac1c7a5334456ef54e2d0f7&';
+const GIF_URL = () => (process.env.RESTOCK_GIF || '').trim() || DEFAULT_GIF;
+const CACHE_FILE = path.join(__dirname, '..', 'data', 'restock-banner.gif');
+const BANNER_NAME = 'restock-banner.gif';
+const DEFAULT_TEXT = 'Kho acc Minecraft vừa được bổ sung hàng mới, xem ngay tại các kênh bên dưới:';
+const MAX_DESC = 4000;
+
+// Nội dung embed. channelIds: id kênh stock theo thứ tự; text: lời nhắn thay cho câu mặc định
+function buildRestockEmbed({ guild, channelIds = [], text = '', hasBanner = false, botAvatarUrl = null }) {
+    const brand = profile.brand();
+    const cube = emojis.text('restock', guild?.id || null);
+    const head = [
+        `-# 💸 THÔNG BÁO RESTOCK — ${brand.toUpperCase()} 💸`,
+        `## ${cube} RESTOCK — ${brand.toUpperCase()}`,
+        `*${String(text || '').trim() || DEFAULT_TEXT}*`,
+        '',
+        `${cube} **DANH SÁCH MỤC NHẬP LẠI:**`
+    ];
+    const note = stockNoteRows({ guild });
+    const tail = note.length ? ['', ...note.map(l => `> ${l}`)] : [];
+
+    const list = channelIds.length ? channelIds.map(id => `> ➡️ <#${id}>`) : ['> *Hiện chưa có acc nào trong kho.*'];
+    // Cắt bớt danh sách nếu quá dài, giữ nguyên phần đầu và khối Note
+    const fixed = head.join('\n').length + tail.join('\n').length + 40;
+    let shown = [];
+    let used = fixed;
+    for (const l of list) {
+        if (used + l.length + 1 > MAX_DESC) break;
+        shown.push(l); used += l.length + 1;
+    }
+    if (shown.length < list.length) shown.push(`> *... và ${list.length - shown.length} kênh khác*`);
+
+    const embed = new EmbedBuilder()
+        .setColor('#2ecc71')
+        .setDescription([...head, ...shown, ...tail].join('\n'))
+        .setFooter({ text: `${brand} • Cập nhật tự động`, iconURL: botAvatarUrl || undefined })
+        .setTimestamp();
+    const icon = guild?.iconURL?.({ size: 256, extension: 'png' });
+    if (icon) embed.setThumbnail(icon);
+    if (hasBanner) embed.setImage(`attachment://${BANNER_NAME}`);
+    return embed;
+}
+
+// Lấy GIF: file đã lưu -> tải link -> (link hết hạn) xin Discord link mới rồi tải. Không được thì trả null.
+async function loadBanner(client, { axiosGet } = {}) {
+    try { if (fs.existsSync(CACHE_FILE)) return fs.readFileSync(CACHE_FILE); } catch { /* bỏ qua */ }
+    const get = axiosGet || ((url) => require('axios').get(url, { responseType: 'arraybuffer', timeout: 15000 }));
+    const tryGet = async (url) => {
+        try {
+            const r = await get(url);
+            const buf = Buffer.from(r.data);
+            return buf.length > 100 ? buf : null;
+        } catch { return null; }
+    };
+    const url = GIF_URL();
+    let buf = await tryGet(url);
+    if (!buf && /cdn\.discordapp\.com|media\.discordapp\.net/.test(url) && client?.rest) {
+        try {
+            const res = await client.rest.post('/attachments/refresh-urls', { body: { attachment_urls: [url] } });
+            const fresh = res?.refreshed_urls?.[0]?.refreshed;
+            if (fresh) buf = await tryGet(fresh);
+        } catch { /* bỏ qua */ }
+    }
+    if (buf) {
+        try { fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true }); fs.writeFileSync(CACHE_FILE, buf); } catch { /* bỏ qua */ }
+    }
+    return buf;
+}
+
+module.exports = { buildRestockEmbed, loadBanner, BANNER_NAME, DEFAULT_TEXT, CACHE_FILE };

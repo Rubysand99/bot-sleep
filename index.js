@@ -2061,6 +2061,8 @@ client.on(Events.ChannelDelete || 'channelDelete', async channel => {
 });
 
 client.once(Events.ClientReady || 'ready', async () => {
+    // Tải sẵn GIF của /restock và lưu lại (link Discord có hạn), lỗi thì bỏ qua
+    require('./utils/restock').loadBanner(client).catch(() => null);
     emojis.setEmojiChecker(id => client.emojis.cache.has(id));   // emoji bot không thấy: nút / chữ dùng emoji thường, reaction legit bỏ qua (xem /emoji check)
     if (client.guilds?.cache) setGuildResolver(id => client.guilds.cache.get(id));   // cấu hình riêng từng server
     console.log(`🤖 Bot đã kết nối: ${client.user.tag}`);
