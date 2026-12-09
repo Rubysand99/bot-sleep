@@ -2,6 +2,10 @@
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## ..." Ở TRÊN CÙNG (mới nhất ở trên). Khi bot khởi động bản mới (version tự tăng), bot gửi embed các mục chưa thông báo vào kênh thông báo.
 
+## 09/12 · Ảnh stock mới cho bot Drew
+- Bot Drew: ảnh stock acc đổi sang mẫu "Listed Account": header logo + Drew Store - MFA, khung nhân vật xoay + tên acc, ô cape, 6 ô LEVEL / ACHIEVEMENTS / RANK / PLAYTIME / MONEY / SHARDS và thanh giá (165K · 165.000 VND) có đồng xu.
+- Vẫn là GIF động trên nền cũ. Bot Zin Yeah Store giữ mẫu cũ.
+
 ## 09/12 · Bot Drew ping role khi tạo ticket
 - Bot Drew: mỗi ticket mới (ticket mua acc từ card và ticket panel) đều ping role <@&1492165813053034546>.
 - Role này được xem và nhắn trong ticket (kể cả ticket mua acc riêng tư). Bot Zin Yeah Store giữ nguyên.

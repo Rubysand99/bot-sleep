@@ -99,5 +99,16 @@ t('bot Drew ping + cho xem role 1492165813053034546 khi tạo ticket; bot khác 
     assert.ok(/ticketPingRole\(guild\)/.test(panel) && /pingRoles/.test(panel), 'ticket panel phải ping role');
 });
 
+t('card Drew: giá rút gọn đúng (165K, 1.65M) và chỉ bot Drew dùng mẫu Listed Account', () => {
+    const { shortPrice, fullPrice } = require('../utils/cardDrew');
+    assert.strictEqual(shortPrice(165000), '165K');
+    assert.strictEqual(shortPrice(1650000), '1.65M');
+    assert.strictEqual(shortPrice(2000000), '2M');
+    assert.strictEqual(shortPrice(0), 'N/A');
+    assert.strictEqual(fullPrice(165000), '165.000 VND');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'utils', 'cardGif.js'), 'utf8');
+    assert.ok(/profile\.current\(\)\.id === 'drew'/.test(src));
+});
+
 console.log(`\n${pass}/${pass + fail} kiểm thử chế độ bot đạt${fail ? `, ${fail} LỖI` : ''}`);
 process.exit(fail ? 1 : 0);

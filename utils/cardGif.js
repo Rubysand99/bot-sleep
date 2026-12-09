@@ -8,6 +8,11 @@ const fs = require('fs');
 const C = require('./constants');
 const cardRenderer = require('./cardRenderer');
 const skin3d = require('./skin3d');
+const cardDrew = require('./cardDrew');
+const profile = require('./profile');
+
+// Bot Drew dùng mẫu "Listed Account" (utils/cardDrew.js), bot khác giữ mẫu cũ
+const useDrewLayout = () => profile.current().id === 'drew';
 
 const DESIGN_W = 1280;
 const DESIGN_H = 720;
@@ -322,8 +327,11 @@ function serial(fn) {
 }
 
 async function encode(bgBuffer, data, W, frameStep) {
-    const H = Math.round(W * DESIGN_H / DESIGN_W);
-    const overlay = await buildOverlay(data, W, H);
+    const drew = useDrewLayout();
+    const H = drew ? Math.round(W * cardDrew.DESIGN_H / cardDrew.DESIGN_W) : Math.round(W * DESIGN_H / DESIGN_W);
+    const overlay = drew
+        ? await cardDrew.buildOverlay({ ...data, brand: profile.brand() }, W, H)
+        : await buildOverlay(data, W, H);
 
     const canvas = createCanvas(W, H);
     const ctx = canvas.getContext('2d');
@@ -362,8 +370,9 @@ async function encode(bgBuffer, data, W, frameStep) {
         for (let p = 0, q = 0; p < rgba.length; p += 16, q += 4) { sub[q] = rgba[p]; sub[q + 1] = rgba[p + 1]; sub[q + 2] = rgba[p + 2]; sub[q + 3] = 255; }
         chunks.push(sub);
     }
-    const swatch = new Uint8Array(BASE_COLORS.length * 4 * 1500);
-    BASE_COLORS.forEach((c, ci) => { for (let n = 0; n < 1500; n++) { const o = (ci * 1500 + n) * 4; swatch[o] = c[0]; swatch[o + 1] = c[1]; swatch[o + 2] = c[2]; swatch[o + 3] = 255; } });
+    const baseColors = drew ? cardDrew.PALETTE_COLORS : BASE_COLORS;
+    const swatch = new Uint8Array(baseColors.length * 4 * 1500);
+    baseColors.forEach((c, ci) => { for (let n = 0; n < 1500; n++) { const o = (ci * 1500 + n) * 4; swatch[o] = c[0]; swatch[o + 1] = c[1]; swatch[o + 2] = c[2]; swatch[o + 3] = 255; } });
     chunks.push(swatch);
     const all = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
     let off = 0;
@@ -405,6 +414,28 @@ async function renderStockCard(data) {
             });
         } catch (e) {
             console.error('[CARD] Không tạo được card GIF, dùng ảnh tĩnh:', e.message);
+        }
+    }
+    if (useDrewLayout()) {
+        // Không có / lỗi nền GIF: vẽ mẫu Drew trên nền tối tĩnh, nhân vật đứng nghiêng
+        try {
+            const W = 1036, H = 600;
+            const overlay = await cardDrew.buildOverlay({ ...data, brand: profile.brand() }, W, H);
+            const canvas = createCanvas(W, H);
+            const ctx = canvas.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, '#1d3b2a');
+            g.addColorStop(1, '#0f1c2e');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+            ctx.drawImage(overlay, 0, 0);
+            if (overlay._skin) {
+                const k = overlay._skin;
+                skin3d.drawPlayer(ctx, k.skin, { cx: k.cx, ground: k.ground, s: k.unit, yaw: -0.5 });
+            }
+            return { buffer: canvas.toBuffer('image/png'), name: 'card.png' };
+        } catch (e) {
+            console.error('[CARD] Không tạo được card Drew tĩnh:', e.message);
         }
     }
     const png = await cardRenderer.renderCard(data);
