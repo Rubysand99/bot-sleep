@@ -36,6 +36,11 @@ t('quá nhiều kênh: cắt bớt, mô tả không vượt giới hạn', () =>
     assert.ok(e.description.length <= 4096);
     assert.ok(/và \d+ kênh khác/.test(e.description));
 });
+t('GIF mặc định: dùng file có sẵn trong repo, không tải gì', async () => {
+    delete process.env.RESTOCK_GIF;
+    const buf = await r.loadBanner(null, { axiosGet: async () => { throw new Error('không được tải'); } });
+    assert.ok(buf && buf.subarray(0, 6).toString() === 'GIF89a');
+});
 t('GIF: tải 1 lần rồi dùng file đã lưu; link hết hạn thì xin link mới', async () => {
     const backup = fs.existsSync(r.CACHE_FILE) ? fs.readFileSync(r.CACHE_FILE) : null;
     try {
@@ -44,12 +49,14 @@ t('GIF: tải 1 lần rồi dùng file đã lưu; link hết hạn thì xin link
         const gif = Buffer.alloc(500, 7);
         const client = { rest: { post: async (route, { body }) => { calls.push(route); return { refreshed_urls: [{ original: body.attachment_urls[0], refreshed: 'https://cdn.discordapp.com/new.gif' }] }; } } };
         const axiosGet = async (url) => { calls.push(url); if (url.endsWith('new.gif')) return { data: gif }; throw new Error('404'); };
+        process.env.RESTOCK_GIF = 'https://cdn.discordapp.com/attachments/1/2/old.gif?ex=1';
         const buf = await r.loadBanner(client, { axiosGet });
         assert.ok(buf && buf.equals(gif));
         assert.ok(calls.includes('/attachments/refresh-urls'));
         const again = await r.loadBanner(client, { axiosGet: async () => { throw new Error('không được gọi'); } });
         assert.ok(again.equals(gif), 'dùng file đã lưu');
     } finally {
+        delete process.env.RESTOCK_GIF;
         if (backup) fs.writeFileSync(r.CACHE_FILE, backup); else if (fs.existsSync(r.CACHE_FILE)) fs.unlinkSync(r.CACHE_FILE);
     }
 });

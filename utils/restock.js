@@ -1,5 +1,6 @@
 // Thông báo /restock theo mẫu "THÔNG BÁO RESTOCK": logo server, danh sách kênh stock, khối Note, GIF to bên dưới.
-// GIF lấy từ RESTOCK_GIF (mặc định link bên dưới), tải 1 lần rồi lưu ở data/restock-banner.gif để link Discord hết hạn vẫn dùng được.
+// GIF mặc định là assets/restock-banner.gif (có sẵn trong repo). Đặt RESTOCK_GIF = link để dùng GIF khác:
+// bot tải 1 lần rồi lưu ở data/restock-banner.gif để link Discord hết hạn vẫn dùng được.
 const fs = require('fs');
 const path = require('path');
 const { EmbedBuilder } = require('discord.js');
@@ -7,8 +8,8 @@ const profile = require('./profile');
 const { stockNoteRows } = require('./stockNote');
 
 const emojis = require('./emojis');
-const DEFAULT_GIF = 'https://cdn.discordapp.com/attachments/1501883287902355516/1580351298379980944/C982C902-E51A-4AC5-874A-B37BBB611604.gif?ex=6b1b2857&is=6b19d6d7&hm=00081f1cb0bb4dedb1f97e1002486f679cfe23a38ac1c7a5334456ef54e2d0f7&';
-const GIF_URL = () => (process.env.RESTOCK_GIF || '').trim() || DEFAULT_GIF;
+const ASSET_FILE = path.join(__dirname, '..', 'assets', 'restock-banner.gif');
+const GIF_URL = () => (process.env.RESTOCK_GIF || '').trim();
 const CACHE_FILE = path.join(__dirname, '..', 'data', 'restock-banner.gif');
 const BANNER_NAME = 'restock-banner.gif';
 const DEFAULT_TEXT = 'Kho acc Minecraft vừa được bổ sung hàng mới, xem ngay tại các kênh bên dưới:';
@@ -52,6 +53,8 @@ function buildRestockEmbed({ guild, channelIds = [], text = '', hasBanner = fals
 
 // Lấy GIF: file đã lưu -> tải link -> (link hết hạn) xin Discord link mới rồi tải. Không được thì trả null.
 async function loadBanner(client, { axiosGet } = {}) {
+    const readAsset = () => { try { return fs.readFileSync(ASSET_FILE); } catch { return null; } };
+    if (!GIF_URL()) return readAsset();
     try { if (fs.existsSync(CACHE_FILE)) return fs.readFileSync(CACHE_FILE); } catch { /* bỏ qua */ }
     const get = axiosGet || ((url) => require('axios').get(url, { responseType: 'arraybuffer', timeout: 15000 }));
     const tryGet = async (url) => {
@@ -70,10 +73,11 @@ async function loadBanner(client, { axiosGet } = {}) {
             if (fresh) buf = await tryGet(fresh);
         } catch { /* bỏ qua */ }
     }
+    if (!buf) return readAsset();
     if (buf) {
         try { fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true }); fs.writeFileSync(CACHE_FILE, buf); } catch { /* bỏ qua */ }
     }
     return buf;
 }
 
-module.exports = { buildRestockEmbed, loadBanner, BANNER_NAME, DEFAULT_TEXT, CACHE_FILE };
+module.exports = { buildRestockEmbed, loadBanner, BANNER_NAME, DEFAULT_TEXT, CACHE_FILE, ASSET_FILE };

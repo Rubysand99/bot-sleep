@@ -3,7 +3,7 @@
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · /restock theo mẫu THÔNG BÁO RESTOCK
 - `/restock` gửi thông báo mới: tiêu đề RESTOCK kèm emoji khối Minecraft, logo server ở góc, lời nhắn, danh sách kênh stock, các dòng Note (Điều khoản / Cách đổi thông tin / 2fa / Lưu ý) và GIF to bên dưới.
 - Thêm ô `noidung` (đổi lời nhắn dưới tiêu đề) và `everyone` (ping @everyone, mặc định không).
-- GIF được bot tải và lưu lại trên máy chủ, link hết hạn vẫn hiện. Đổi GIF bằng biến `RESTOCK_GIF` (xóa `data/restock-banner.gif` để tải lại). Emoji khối đổi được bằng `/emoji set vitri:restock`.
+- GIF hoa anh đào có sẵn trong bot, không lo link hết hạn. Muốn đổi GIF khác: đặt link vào biến `RESTOCK_GIF`. Emoji khối đổi được bằng `/emoji set vitri:restock`.
 
 ## 10/12 · Embed stock theo mẫu MFA LISTING
 - Embed card ở kênh stock giờ có dạng: tiêu đề **MFA LISTING**, rồi Username, Price (vd `160,000 VND`), Capes, Seller, khối **Rank** (trống ghi NON) và khối **Note** như cũ.
