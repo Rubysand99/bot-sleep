@@ -25,7 +25,7 @@ const COMMAND_FEATURE = {
     add_acc: 'autobuy', stock: 'autobuy', test_stock: 'autobuy', set_qr: 'autobuy', restock: 'autobuy', skin: 'autobuy', dang_anh: 'autobuy', moc_role: 'autobuy', payos: 'autobuy'
 };
 
-const FALLBACK = 'full';
+const FALLBACK = 'cartone';   // repo bot-sleep = bot Zin Yeah Store: thiếu / sai BOT_PROFILE thì chạy chế độ cartone
 
 function resolveName(raw) {
     const n = String(raw || '').trim().toLowerCase();

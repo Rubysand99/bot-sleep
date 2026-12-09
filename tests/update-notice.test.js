@@ -1,5 +1,6 @@
 // Kiểm thử embed thông báo mỗi lần bot cập nhật (phiên bản hiện tại + trước + nội dung changelog)
 const assert = require('assert');
+process.env.BOT_PROFILE = 'full';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -89,7 +90,7 @@ const MD = '# Nhật ký\n\ngiới thiệu\n\n## 27/11 · Sửa lỗi B\n- fix B
         assert.ok(z.sent[0].embeds[0].toJSON().footer.text.includes('Zin Yeah Store'));
         process.env.BOT_PROFILE = 'drew'; process.env.UPDATE_NOTICE_DREW = 'on';
         assert.strictEqual(await U.announceUpdate(mkClient(), { version: '6', tenths: 60, bumped: true }, root), true);
-        delete process.env.BOT_PROFILE; delete process.env.UPDATE_NOTICE_DREW;
+        process.env.BOT_PROFILE = 'full'; delete process.env.UPDATE_NOTICE_DREW;
     });
     await t('UPDATE_NOTICE=off hoặc tắt version: không gửi', async () => {
         process.env.UPDATE_NOTICE = 'off';

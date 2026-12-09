@@ -1,5 +1,6 @@
 // Kiểm thử phần thưởng sau done: tặng role (có rồi thì bỏ qua) + thả emoji tin legit (chạy độc lập: node tests/done-rewards.test.js)
 const assert = require('assert');
+process.env.BOT_PROFILE = 'full';
 const runtime = require('../utils/runtime');
 const { giveDoneRole, reactBuyerLegit, rewardAfterDone, rewardLines } = require('../utils/doneRewards');
 

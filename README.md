@@ -1,4 +1,6 @@
-# Drew AutoBuy
+# Zin Yeah Store AutoBuy
+
+> Repo của **bot Zin Yeah Store** (`cartone`). Bot Drew Store đã tách sang repo riêng `Rubysand99/Drew`. Mặc định chạy chế độ `cartone`; file mẫu `.env.cartone.example`.
 
 Bot Discord bán tài khoản Minecraft: card ảnh, ticket, VietQR, giao hàng qua DM. Dữ liệu lưu ở MongoDB.
 

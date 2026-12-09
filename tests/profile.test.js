@@ -25,10 +25,10 @@ t('mọi file trong commands/ đều được khai báo trong COMMAND_FEATURE (k
     assert.deepStrictEqual(missing, []);
 });
 
-t('chế độ mặc định / không hợp lệ = full (giữ hành vi cũ, đủ mọi lệnh)', () => {
+t('chế độ mặc định / không hợp lệ = cartone (repo Zin Yeah Store, đủ mọi lệnh)', () => {
     for (const v of [undefined, '', 'abc']) {
         const { profile } = load(v);
-        assert.strictEqual(profile.current().id, 'full');
+        assert.strictEqual(profile.current().id, 'cartone');
         assert.deepStrictEqual(enabled(profile), [...cmdFiles].sort());
     }
 });

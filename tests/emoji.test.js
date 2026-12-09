@@ -1,5 +1,6 @@
 // Kiểm thử emoji cấu hình theo server (chạy độc lập: node tests/emoji.test.js)
 const assert = require('assert');
+process.env.BOT_PROFILE = 'full';
 const path = require('path');
 
 function load(env = {}) {
@@ -109,6 +110,6 @@ t('Zin Yeah Store (cartone): đúng 5 emoji legit theo thứ tự; drew giữ 3'
     process.env.BOT_PROFILE = 'drew';
     assert.strictEqual(m.legitConfigured('G1').length, 3);
     assert.strictEqual(m.activeSlots().length, 6);
-    delete process.env.BOT_PROFILE;
+    process.env.BOT_PROFILE = 'full';
 });
 console.log(`\n${pass}/9 kiểm thử emoji theo server đạt`);

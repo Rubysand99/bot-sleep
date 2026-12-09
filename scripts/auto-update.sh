@@ -2,12 +2,12 @@
 # Tự cập nhật bot: có commit mới trên origin/main thì pull, cài thư viện (nếu package đổi) và restart các service systemd.
 # Chạy định kỳ bằng cron (xem README, mục "Tự cập nhật"). Chỉ restart khi thật sự có code mới.
 #   BRANCH     nhánh theo dõi (mặc định main)
-#   SERVICES   tên các service systemd, cách nhau bằng khoảng trắng (mặc định: bot-sleep-drew.service bot-sleep-cartone.service)
+#   SERVICES   tên các service systemd, cách nhau bằng khoảng trắng (mặc định: bot-sleep-cartone.service)
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
 BRANCH="${BRANCH:-main}"
-SERVICES="${SERVICES:-bot-sleep-drew.service bot-sleep-cartone.service}"
+SERVICES="${SERVICES:-bot-sleep-cartone.service}"
 LOCK=/tmp/bot-sleep-autoupdate.lock
 log() { echo "$(date '+%F %T') [auto-update] $*"; }
 
