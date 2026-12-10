@@ -5,13 +5,13 @@
 function parts(slim, legacy) {
     const aw = slim ? 3 : 4;
     const P = [];
-    const add = (tx, ty, w, h, d, x0, y0, z0, grow = 0, flip = false) => P.push({ tx, ty, w, h, d, x0: x0 - grow, y0: y0 - grow, z0: z0 - grow, gw: w + grow * 2, gh: h + grow * 2, gd: d + grow * 2, flip });
+    const add = (tx, ty, w, h, d, x0, y0, z0, grow = 0, flip = false, arm = 0) => P.push({ tx, ty, w, h, d, x0: x0 - grow, y0: y0 - grow, z0: z0 - grow, gw: w + grow * 2, gh: h + grow * 2, gd: d + grow * 2, flip, arm, px: x0 + w / 2, py: 22 });
     // thân người: x phải = bên phải màn hình, y lên, z hướng về camera. Tay phải của nhân vật nằm bên TRÁI màn hình.
     add(16, 16, 8, 12, 4, -4, 12, -2);                       // thân
     add(0, 16, 4, 12, 4, -4, 0, -2);                         // chân phải
     legacy ? add(0, 16, 4, 12, 4, 0, 0, -2, 0, true) : add(16, 48, 4, 12, 4, 0, 0, -2);   // chân trái
-    add(40, 16, aw, 12, 4, -4 - aw, 12, -2);                 // tay phải
-    legacy ? add(40, 16, aw, 12, 4, 4, 12, -2, 0, true) : add(32, 48, aw, 12, 4, 4, 12, -2);   // tay trái
+    add(40, 16, aw, 12, 4, -4 - aw, 12, -2, 0, false, -1);   // tay phải
+    legacy ? add(40, 16, aw, 12, 4, 4, 12, -2, 0, true, 1) : add(32, 48, aw, 12, 4, 4, 12, -2, 0, false, 1);   // tay trái
     add(0, 0, 8, 8, 8, -4, 24, -4);                          // đầu
     // lớp áo ngoài (hat, jacket, sleeve, pants): chỉ có ở skin 64x64
     const o = 0.5;
@@ -20,8 +20,8 @@ function parts(slim, legacy) {
         add(16, 32, 8, 12, 4, -4, 12, -2, o);
         add(0, 32, 4, 12, 4, -4, 0, -2, o);
         add(0, 48, 4, 12, 4, 0, 0, -2, o);
-        add(40, 32, aw, 12, 4, -4 - aw, 12, -2, o);
-        add(48, 48, aw, 12, 4, 4, 12, -2, o);
+        add(40, 32, aw, 12, 4, -4 - aw, 12, -2, o, false, -1);
+        add(48, 48, aw, 12, 4, 4, 12, -2, o, false, 1);
     }
     return P;
 }
@@ -69,7 +69,8 @@ function prepareSkin(texture, createCanvas) {
 }
 
 // Vẽ nhân vật lên ctx. yaw (rad): 0 = nhìn thẳng. cx, ground: điểm giữa chân; s: số px mỗi đơn vị (cao 32 đơn vị)
-function drawPlayer(ctx, skin, { cx, ground, s, yaw = 0, pitch = 0.12 }) {
+// armSpread (rad): 2 tay mở ra ngoài quanh vai
+function drawPlayer(ctx, skin, { cx, ground, s, yaw = 0, pitch = 0.12, armSpread = 0 }) {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const rot = (x, y, z) => {
         const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
@@ -77,11 +78,16 @@ function drawPlayer(ctx, skin, { cx, ground, s, yaw = 0, pitch = 0.12 }) {
     };
     const list = [];
     for (const p of skin.parts) {
+        // tay: xoay quanh trục z tại vai (đáy tay ra ngoài)
+        const a = p.arm ? p.arm * armSpread : 0, ca = Math.cos(a), sa = Math.sin(a);
+        const roll = (q) => [q[0] * ca - q[1] * sa, q[0] * sa + q[1] * ca, q[2]];
+        const rollPt = (q) => { const r = roll([q[0] - p.px, q[1] - p.py, q[2]]); return [r[0] + p.px, r[1] + p.py, r[2]]; };
         for (const f of faces(p, skin.slim)) {
-            const n = rot(...f.n);
+            const fn = a ? roll(f.n) : f.n, fo = a ? rollPt(f.o) : f.o, fu = a ? roll(f.u) : f.u, fv = a ? roll(f.v) : f.v;
+            const n = rot(...fn);
             if (n[2] <= 0.001) continue;   // mặt quay lưng lại camera
-            const o = rot(...f.o);
-            const u = rot(...f.u), v = rot(...f.v);
+            const o = rot(...fo);
+            const u = rot(...fu), v = rot(...fv);
             const cz = o[2] + (u[2] + v[2]) / 2;
             list.push({ o, u, v, cz, t: f.t, flip: p.flip && (f.n[0] === 0 && f.n[1] === 0) });
         }
@@ -107,10 +113,21 @@ function drawPlayer(ctx, skin, { cx, ground, s, yaw = 0, pitch = 0.12 }) {
 }
 
 // Chuyển động chuẩn cho mọi GIF có nhân vật (đo theo mẫu 24 khung / 2,16 giây):
-// t = 0..1 trong 1 vòng GIF. Nhân vật quay sang trái gần ngang (~-85°) rồi về hơi nghiêng phải (~+25°), không nhấp nhô.
+// t = 0..1 trong 1 vòng GIF. Nhân vật quay sang trái gần ngang (~-85°) rồi về hơi nghiêng phải (~+25°),
+// nhấp nhô 4 lần mỗi vòng (thấp nhất ở đầu vòng), 2 tay mở ra ngoài ~8°.
 const SWING_CENTER = -30 * Math.PI / 180, SWING_AMP = 55 * Math.PI / 180;
 function swingYaw(t) {
     return SWING_CENTER - SWING_AMP * Math.cos(Math.PI * 2 * (t - 7 / 24));
+}
+
+const ARM_SPREAD = 8 * Math.PI / 180;
+// Độ nhấc lên (đơn vị skin, 0..0.8)
+function bobAt(t) {
+    return 0.4 * (1 - Math.cos(Math.PI * 8 * t));
+}
+// Vẽ nhân vật theo chuyển động chuẩn tại thời điểm t
+function drawPlayerAt(ctx, skin, { cx, ground, s }, t) {
+    drawPlayer(ctx, skin, { cx, ground: ground - bobAt(t) * s, s, yaw: swingYaw(t), armSpread: ARM_SPREAD });
 }
 
 // Bệ tròn mờ dưới chân (elip dẹt, viền xanh nhạt 2 vòng). u = số px mỗi đơn vị skin
@@ -133,4 +150,4 @@ function drawPedestal(ctx, cx, ground, u) {
     ctx.restore();
 }
 
-module.exports = { prepareSkin, drawPlayer, swingYaw, drawPedestal };
+module.exports = { prepareSkin, drawPlayer, drawPlayerAt, swingYaw, bobAt, drawPedestal, ARM_SPREAD };

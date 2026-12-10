@@ -1,7 +1,7 @@
 # Nhật ký cập nhật
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Nhân vật trong mọi ảnh GIF chuyển động theo mẫu mới
-- Nhân vật trong ảnh stock (Zin Yeah Store và mẫu Drew) và ảnh QR payOS giờ chuyển động giống nhau: quay sang trái gần ngang rồi từ từ về, hơi nghiêng sang phải, lặp lại mỗi ~2 giây. Không nhấp nhô.
+- Nhân vật trong ảnh stock (Zin Yeah Store và mẫu Drew) và ảnh QR payOS giờ chuyển động giống nhau: quay sang trái gần ngang rồi từ từ về, hơi nghiêng sang phải, lặp lại mỗi ~2 giây; nhấp nhô nhẹ 4 nhịp mỗi vòng, 2 tay hơi mở ra ngoài.
 - Dưới chân là bệ tròn mờ viền xanh nhạt (thay vòng sáng nhấp nháy và đốm sáng bay).
 
 ## 10/12 · Tên kênh stock gọn: ✅・160k・name, /editaccount chỉ hiện acc còn stock

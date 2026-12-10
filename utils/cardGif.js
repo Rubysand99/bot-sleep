@@ -353,11 +353,11 @@ async function encode(bgBuffer, data, W, frameStep) {
         ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
         if (BG_BLUR > 0) ctx.filter = 'none';
         ctx.drawImage(overlay, 0, 0);
-        // Nhân vật quay qua lại theo mẫu chuẩn (skin3d.swingYaw), đứng trên bệ tròn mờ
+        // Nhân vật quay qua lại, nhấp nhô, tay hơi mở theo mẫu chuẩn (skin3d.drawPlayerAt), đứng trên bệ tròn mờ
         if (overlay._skin) {
             const k = overlay._skin;
             skin3d.drawPedestal(ctx, k.cx, k.ground, k.unit);
-            skin3d.drawPlayer(ctx, k.skin, { cx: k.cx, ground: k.ground, s: k.unit, yaw: skin3d.swingYaw(phase) });
+            skin3d.drawPlayerAt(ctx, k.skin, { cx: k.cx, ground: k.ground, s: k.unit }, phase);
         }
         return ctx.getImageData(0, 0, W, H).data;
     };
