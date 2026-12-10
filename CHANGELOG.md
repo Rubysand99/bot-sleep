@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Nhân vật MC cạnh QR payOS, tên kênh gọn hơn, gợi ý /editaccount
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · QR payOS có nhân vật động
+- Ảnh QR trong ticket payOS giờ là GIF: nhân vật Minecraft của acc quay qua quay lại, vòng sáng dưới chân và đốm sáng bay. Mã QR đứng yên, quét bình thường.
+
+## 10/12 · Nhân vật MC cạnh QR payOS, tên kênh gọn hơn, gợi ý /editaccount
 - Ticket thanh toán bằng payOS: ảnh QR giờ có nhân vật Minecraft của acc đứng bên trái (kèm tên acc). Không tải được skin thì hiện QR như cũ.
 - Tên kênh stock bỏ chữ "account mc": `✅・160k・4-username`. Kênh cũ đổi theo khi sửa giá / cape / username.
 - Ô `username` của `/editaccount` chỉ gợi ý acc đang có card trong kênh stock.

@@ -649,6 +649,7 @@ async function handleBuyInner(interaction) {
 
         // payOS: seller có kênh riêng thì tạo link/QR, bot tự kiểm tra tiền và tự giao acc. Lỗi thì rơi về VietQR + Confirm tay.
         let payosQrBuf = null;
+        let payosQrImg = null;   // { buffer, name }: QR ghép nhân vật (GIF động / PNG)
         let payosFailed = false;
         const payosCreds = await payosCredsFor(targetSellerId).catch(() => null);
         if (!payosCreds) {
@@ -666,7 +667,7 @@ async function handleBuyInner(interaction) {
                 });
                 payosQrBuf = await payos.qrToPng(link.qrCode);
                 // Ghép nhân vật Minecraft của acc đứng cạnh mã QR (lỗi thì giữ QR gốc)
-                payosQrBuf = await require('./utils/qrSkin').composeQrWithSkin(payosQrBuf, account.username);
+                payosQrImg = await require('./utils/qrSkin').composeQrWithSkin(payosQrBuf, account.username);
                 payosLink = link;
                 log.info('PAYOS', 'Đã tạo link payOS cho đơn', { ticket: ticketChannel.id, orderCode: link.orderCode, soTien: numericAmount });
             } catch (err) {
@@ -730,7 +731,7 @@ async function handleBuyInner(interaction) {
             .setTimestamp();
 
         const qrImg = payosLink
-            ? { files: [new AttachmentBuilder(payosQrBuf, { name: 'qr.png' })], imageUrl: 'attachment://qr.png' }
+            ? { files: [new AttachmentBuilder(payosQrImg?.buffer || payosQrBuf, { name: payosQrImg?.name || 'qr.png' })], imageUrl: `attachment://${payosQrImg?.name || 'qr.png'}` }
             : await prepareQrImage(qrImageUrl, { ticket: ticketChannel.id });
         if (qrImg.imageUrl) embed.setImage(qrImg.imageUrl);
 
