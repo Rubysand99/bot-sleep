@@ -41,6 +41,7 @@ const { buildLeaderboardPayload, refreshLeaderboardMessage, rememberLeaderboardM
 const { processDone } = require('./commands/done');
 const payos = require('./utils/payos');
 const payosCommand = require('./commands/payos');
+const editAccountCommand = require('./commands/editaccount');
 const { cfg, setGuildResolver, legitChannelFor, getExtraOwners, isLegitEnabled, isLegitChannel, getLegitChannelMap } = require('./utils/runtime');
 const { loadConfig, setLegitChannel } = require('./utils/config');
 const { scheduleLegitRename, isLegitMessage } = require('./utils/legit');
@@ -1250,6 +1251,10 @@ async function handleInteractionInner(interaction) {
         }
 
         if (interaction.isModalSubmit()) {
+            if (String(interaction.customId).startsWith(editAccountCommand.MODAL_PREFIX)) {
+                if (!profile.commandEnabled('editaccount')) return await featureOff(interaction);
+                return await editAccountCommand.handleModal(interaction);
+            }
             if (String(interaction.customId).startsWith(payosCommand.MODAL_PREFIX)) {
                 if (!profile.has('autobuy')) return await featureOff(interaction);
                 return await payosCommand.handleModal(interaction);
@@ -1310,6 +1315,11 @@ async function handleInteractionInner(interaction) {
 
         if (interaction.isButton()) {
             const customId = interaction.customId;
+
+            if (customId.startsWith(editAccountCommand.BTN_PREFIX)) {
+                if (!profile.commandEnabled('editaccount')) return await featureOff(interaction);
+                return await editAccountCommand.handleButton(interaction);
+            }
 
             if (customId === 'btn_refresh_leaderboard') {
                 if (!profile.has('bxh')) return await featureOff(interaction);

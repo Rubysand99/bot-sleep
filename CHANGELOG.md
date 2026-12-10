@@ -1,6 +1,12 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · /restock theo mẫu THÔNG BÁO RESTOCK
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · /editaccount mới: bảng chọn + form điền sẵn
+- `/editaccount username:<acc>` giờ chỉ cần chọn acc. Bot hiện bảng **CHỈNH SỬA TÀI KHOẢN** (chỉ bạn thấy) với 2 nút:
+  - 🔐 **Tài khoản**: form Primary Email, Recovery Code, Security Email, Password, Secret Key.
+  - ✨ **Minecraft**: form Username, Giá bán, Capes, Rank, Seller (ID).
+- Form điền sẵn thông tin hiện tại, sửa ô nào lưu ô đó; xóa trống hoặc ghi NON để xóa. Card, tên kênh vẫn tự cập nhật như cũ.
+
+## 10/12 · /restock theo mẫu THÔNG BÁO RESTOCK
 - `/restock` gửi thông báo mới: tiêu đề RESTOCK kèm emoji khối Minecraft, logo server ở góc, lời nhắn, danh sách kênh stock, các dòng Note (Điều khoản / Cách đổi thông tin / 2fa / Lưu ý) và GIF to bên dưới.
 - Thêm ô `noidung` (đổi lời nhắn dưới tiêu đề) và `everyone` (ping @everyone, mặc định không).
 - GIF hoa anh đào có sẵn trong bot, không lo link hết hạn. Muốn đổi GIF khác: đặt link vào biến `RESTOCK_GIF`. Emoji khối đổi được bằng `/emoji set vitri:restock`.
