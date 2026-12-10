@@ -275,7 +275,7 @@ async function buildOverlay(data, W, H) {
     // Skin: 3D xoay (canvas._skin) hoặc ảnh tĩnh
     const hasName = accountName.toUpperCase() !== 'NON';
     const skinName = hasName ? accountName : 'MHF_Steve';
-    const cx = 150, ground = 338, maxW = 170, maxH = 232;
+    const cx = 150, ground = 338, maxW = 170, maxH = 218;   // chừa chỗ cho nhân vật nhấp nhô
     const texture = await cardRenderer.fetchSkinTexture(skinName);
     const prepared = texture ? skin3d.prepareSkin(texture, createCanvas) : null;
     if (prepared) {
