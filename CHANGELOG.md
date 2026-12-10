@@ -1,7 +1,7 @@
 # Nhật ký cập nhật
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Ảnh thanh toán payOS 3 khung
-- Ảnh QR trong ticket payOS làm lại thành 3 khung: **Nhân vật 3D** (quay qua lại, nhấp nhô, tên acc bên dưới) · **Mã QR** · **Thông tin tài khoản & đơn hàng** (mặt nhân vật, username, Minecraft Java Edition (MFA), capes sở hữu, giá bán, "Tự động giao acc").
+- Ảnh QR trong ticket payOS làm lại thành 3 khung: **Nhân vật 3D** (quay qua lại, nhấp nhô, tên acc bên dưới) · **Thông tin tài khoản & đơn hàng** (mặt nhân vật, username, Minecraft Java Edition (MFA), capes sở hữu với ô cape to, giá bán, "Tự động giao acc") · **Mã QR** bên phải.
 - Thanh tiêu đề trên cùng: tên shop · Cổng thanh toán tự động · mã đơn (nội dung chuyển khoản).
 
 ## 10/12 · QR payOS có nhân vật động

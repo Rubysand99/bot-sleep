@@ -13,11 +13,12 @@ const C = {
     bg1: '#0d0b1a', bg2: '#1a1030', panel: 'rgba(255,255,255,0.045)', panelLine: 'rgba(168,140,255,0.28)',
     accent: '#b69bff', accent2: '#ff7ac6', text: '#f3f0ff', sub: '#a59fc0', gold: '#ffd36b', green: '#5ee0a0'
 };
-// Khung: trái (nhân vật), giữa (QR), phải (thông tin)
+// Khung: trái (nhân vật), giữa (thông tin), phải (QR)
 const HEAD = { x: 24, y: 22, w: W - 48, h: 64 };
 const L = { x: 24, y: 104, w: 330, h: H - 128 };
-const M = { x: 370, y: 104, w: 380, h: H - 128 };
-const R = { x: 766, y: 104, w: W - 790, h: H - 128 };
+// Khung giữa = thông tin acc & đơn, khung phải = mã QR
+const R = { x: 370, y: 104, w: 410, h: H - 128 };
+const M = { x: 796, y: 104, w: W - 820, h: H - 128 };
 const tick = () => new Promise(r => setImmediate(r));
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -100,7 +101,7 @@ async function drawStatic(ctx, d, deps) {
     box(ctx, pill, { fill: 'rgba(0,0,0,0.35)', line: C.accent, r: 12, lw: 2 });
     text(ctx, d.name, pill.x + pill.w / 2, pill.y + pill.h / 2 + 1, { size: 22, align: 'center', maxW: pill.w - 20 });
 
-    // Khung giữa: mã QR
+    // Khung phải: mã QR
     box(ctx, M);
     panelTitle(ctx, M, 'QUÉT MÃ QR ĐỂ THANH TOÁN');
     const q = 300, qx = M.x + (M.w - q) / 2, qy = M.y + 68;
@@ -112,7 +113,7 @@ async function drawStatic(ctx, d, deps) {
     text(ctx, 'Dùng được mọi app ngân hàng & ví điện tử', M.x + M.w / 2, qy + q + 44, { size: 15, color: C.accent, align: 'center', maxW: M.w - 30 });
     text(ctx, 'Số tiền & nội dung đã điền sẵn, không cần sửa', M.x + M.w / 2, qy + q + 70, { size: 13, color: C.sub, align: 'center', maxW: M.w - 30 });
 
-    // Khung phải: thông tin acc & đơn
+    // Khung giữa: thông tin acc & đơn
     box(ctx, R);
     panelTitle(ctx, R, 'THÔNG TIN TÀI KHOẢN & ĐƠN HÀNG');
     const acc = { x: R.x + 14, y: R.y + 62, w: R.w - 28, h: 96 };
@@ -123,23 +124,24 @@ async function drawStatic(ctx, d, deps) {
     text(ctx, d.name, acc.x + 100, acc.y + 36, { size: 26, maxW: acc.w - 116 });
     text(ctx, 'Minecraft Java Edition (MFA)', acc.x + 100, acc.y + 66, { size: 14, color: C.accent, maxW: acc.w - 116 });
 
-    const cp = { x: R.x + 14, y: acc.y + acc.h + 14, w: R.w - 28, h: 150 };
+    const cp = { x: R.x + 14, y: acc.y + acc.h + 14, w: R.w - 28, h: 168 };
     box(ctx, cp, { fill: 'rgba(0,0,0,0.25)', r: 12 });
     text(ctx, 'CAPES SỞ HỮU', cp.x + 18, cp.y + 24, { size: 15, color: C.accent });
     const items = d.capes;
     if (!items.length) {
         text(ctx, 'Không có cape', cp.x + cp.w / 2, cp.y + 80, { size: 16, color: C.sub, align: 'center' });
     } else {
-        const tile = 52, gap = 10, n = Math.min(items.length, 6);
+        const n = Math.min(items.length, 6), gap = 10;
+        const tile = Math.min(70, Math.floor((cp.w - 28 - (n - 1) * gap) / n));
         let x = cp.x + (cp.w - (n * tile + (n - 1) * gap)) / 2;
-        const y = cp.y + 46;
+        const y = cp.y + 44 + Math.round((70 - tile) / 2);
         for (let i = 0; i < n; i++, x += tile + gap) {
             box(ctx, { x, y, w: tile, h: tile }, { fill: '#1d1830', line: C.panelLine, r: 10 });
             const it = items[i];
             let img = null;
             if (it.url) { const buf = await deps.fetchBuffer(it.url).catch(() => null); if (buf) img = await loadImage(buf).catch(() => null); }
             if (img) ctx.drawImage(img, x + 6, y + 6, tile - 12, tile - 12);
-            else text(ctx, it.name.slice(0, 6), x + tile / 2, y + tile / 2, { size: 11, align: 'center', maxW: tile - 6 });
+            else text(ctx, it.name.slice(0, 7), x + tile / 2, y + tile / 2, { size: 13, align: 'center', maxW: tile - 6 });
         }
     }
     text(ctx, `${items.length} cape`, cp.x + cp.w / 2, cp.y + cp.h - 22, { size: 14, color: C.sub, align: 'center' });
