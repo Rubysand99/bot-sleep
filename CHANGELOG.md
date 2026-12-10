@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Tên kênh stock gọn: ✅・160k・name, /editaccount chỉ hiện acc còn stock
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Nhân vật trong ảnh stock chuyển động giống ảnh thanh toán
+- Ảnh GIF stock: nhân vật không xoay tròn nữa mà quay qua trái rồi qua phải, nhấp nhô lên xuống nhẹ, có vòng sáng nhấp nháy dưới chân và đốm sáng bay quanh (giống ảnh QR payOS).
+
+## 10/12 · Tên kênh stock gọn: ✅・160k・name, /editaccount chỉ hiện acc còn stock
 - Kênh stock tạo mới có dạng `✅・160k・username` (bỏ số cape). Kênh tên kiểu cũ đổi theo khi sửa giá / cape / username bằng `/editaccount`.
 - Ô `username` của `/editaccount` chỉ gợi ý acc còn stock: bỏ acc đã bán, kể cả acc bán tay mà kênh đã đổi ❌, đã nằm trong danh mục Sold hoặc đã bị xóa.
 
