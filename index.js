@@ -666,8 +666,11 @@ async function handleBuyInner(interaction) {
                     expiredAt: Math.floor(Date.now() / 1000) + expireMin * 60
                 });
                 payosQrBuf = await payos.qrToPng(link.qrCode);
-                // Ghép nhân vật Minecraft của acc đứng cạnh mã QR (lỗi thì giữ QR gốc)
-                payosQrImg = await require('./utils/qrSkin').composeQrWithSkin(payosQrBuf, account.username);
+                // Ảnh thanh toán 3 khung: nhân vật 3D động · mã QR · thông tin acc, giá, mã đơn (lỗi thì giữ QR gốc)
+                payosQrImg = await require('./utils/qrSkin').renderPaymentImage({
+                    qrBuf: payosQrBuf, username: account.username, price: numericAmount, capes: account.capes,
+                    orderCode: transferMemo, brand: profile.brand()
+                });
                 payosLink = link;
                 log.info('PAYOS', 'Đã tạo link payOS cho đơn', { ticket: ticketChannel.id, orderCode: link.orderCode, soTien: numericAmount });
             } catch (err) {

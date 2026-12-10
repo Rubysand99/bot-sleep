@@ -75,6 +75,11 @@ t('QR payOS: GIF nhân vật quay qua lại cạnh mã QR; skin phẳng thì PNG
     assert.strictEqual(flat.name, 'qr.png');
     const img = await loadImage(flat.buffer);
     assert.ok(img.width > img.height, 'ảnh ngang: nhân vật + QR');
+    const { renderPaymentImage } = require('../utils/qrSkin');
+    const full = await renderPaymentImage({ qrBuf: qr, username: 'Steve', price: 165000, capes: 'Pan, Common', orderCode: 'ABC123', brand: 'Zin Yeah Store' }, { fetchTexture: async () => tex });
+    assert.strictEqual(full.name, 'qr.gif');
+    const frame = await loadImage(full.buffer);
+    assert.strictEqual(frame.width, 1200);
     const same = await composeQrWithSkin(qr, 'Steve', { fetchTexture: async () => null, fetchSkinImage: async () => null });
     assert.strictEqual(same.buffer, qr);
 });

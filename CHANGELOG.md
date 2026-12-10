@@ -1,6 +1,10 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · QR payOS có nhân vật động
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Ảnh thanh toán payOS 3 khung
+- Ảnh QR trong ticket payOS làm lại thành 3 khung: **Nhân vật 3D** (quay qua lại, nhấp nhô, tên acc bên dưới) · **Mã QR** · **Thông tin tài khoản & đơn hàng** (mặt nhân vật, username, Minecraft Java Edition (MFA), capes sở hữu, giá bán, "Tự động giao acc").
+- Thanh tiêu đề trên cùng: tên shop · Cổng thanh toán tự động · mã đơn (nội dung chuyển khoản).
+
+## 10/12 · QR payOS có nhân vật động
 - Ảnh QR trong ticket payOS giờ là GIF: nhân vật Minecraft của acc quay qua quay lại và nhấp nhô lên xuống nhẹ, vòng sáng dưới chân và đốm sáng bay. Mã QR đứng yên, quét bình thường.
 
 ## 10/12 · Nhân vật MC cạnh QR payOS, tên kênh gọn hơn, gợi ý /editaccount
