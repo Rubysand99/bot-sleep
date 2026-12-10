@@ -62,7 +62,7 @@ t('GIF: tải 1 lần rồi dùng file đã lưu; link hết hạn thì xin link
     }
 });
 
-t('QR payOS: GIF nhân vật quay qua lại cạnh mã QR; skin phẳng thì PNG; không có skin thì giữ QR gốc', async () => {
+t('QR payOS: ảnh 3 khung GIF khi có skin 3D; skin phẳng / không skin thì PNG; lỗi thì giữ QR gốc', async () => {
     const { createCanvas, loadImage } = require('@napi-rs/canvas');
     const { composeQrWithSkin } = require('../utils/qrSkin');
     const qr = await require('../utils/payos').qrToPng('test-qr');
@@ -78,14 +78,19 @@ t('QR payOS: GIF nhân vật quay qua lại cạnh mã QR; skin phẳng thì PNG
     const { renderPaymentImage } = require('../utils/qrSkin');
     const full = await renderPaymentImage({ qrBuf: qr, username: 'Steve', price: 165000, capes: 'Pan, Common', orderCode: 'ABC123', brand: 'Zin Yeah Store' }, { fetchTexture: async () => tex });
     assert.strictEqual(full.name, 'qr.gif');
-    const frame = await loadImage(full.buffer);
-    assert.strictEqual(frame.width, 1200);
-    const same = await composeQrWithSkin(qr, 'Steve', { fetchTexture: async () => null, fetchSkinImage: async () => null });
-    assert.strictEqual(same.buffer, qr);
+    // đọc kích thước trong đầu file GIF (không giải mã cả GIF)
+    assert.strictEqual(full.buffer.readUInt16LE(6), 1200);
+    assert.strictEqual(full.buffer.readUInt16LE(8), 620);
+    // không có skin: vẫn vẽ ảnh 3 khung (PNG), chỉ thiếu nhân vật
+    const noSkin = await composeQrWithSkin(qr, 'Steve', { fetchTexture: async () => null, fetchSkinImage: async () => null });
+    assert.ok(noSkin.name === 'qr.png' && noSkin.buffer !== qr && (await loadImage(noSkin.buffer)).width === 1200);
+    // lỗi bất ngờ (QR hỏng): trả lại QR gốc
+    const bad = Buffer.from('khong-phai-anh');
+    assert.ok((await composeQrWithSkin(bad, 'Steve', { fetchTexture: async () => tex })).buffer === bad);
 });
 
 (async () => {
-    for (const [name, fn] of tests) {
+    for (const [name, fn] of tests.filter(([n]) => !process.env.ONLY || n.startsWith(process.env.ONLY))) {
         try { await fn(); pass++; console.log(`  ✅ ${name}`); }
         catch (e) { console.log(`  ❌ ${name}\n     ${e.stack}`); process.exitCode = 1; }
     }

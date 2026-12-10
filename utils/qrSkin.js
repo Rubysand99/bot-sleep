@@ -1,6 +1,6 @@
 // Ảnh thanh toán payOS trong ticket: 3 khung (nhân vật 3D · mã QR · thông tin acc & đơn hàng) + thanh tiêu đề có mã đơn.
 // Có skin 3D: GIF động, nhân vật quay qua quay lại và nhấp nhô lên xuống nhẹ, vòng sáng dưới chân, đốm sáng bay (mã QR đứng yên).
-// Không dựng được 3D: PNG tĩnh (ảnh skin phẳng nếu có). Lỗi bất ngờ: trả lại ảnh QR gốc.
+// Không dựng được 3D: PNG tĩnh (ảnh skin phẳng nếu có, không có thì khung trái để trống). Lỗi bất ngờ: trả lại ảnh QR gốc.
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
 const skin3d = require('./skin3d');
