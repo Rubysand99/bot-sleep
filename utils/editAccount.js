@@ -44,14 +44,14 @@ function buildEditPatch(account, input) {
     return { patch, credentials, changed };
 }
 
-// Tên kênh stock: ✅・160k・4-Steve  (icon・giá・số cape-tên acc)
+// Tên kênh stock: ✅・160k・Steve  (icon・giá・tên acc)
 const NON_KEY_RE = /^non[0-9a-f]{6}$/;
-function stockChannelName(icon, priceDisplay, capeCount, username) {
+function stockChannelName(icon, priceDisplay, username) {
     const name = NON_KEY_RE.test(String(username || '')) || !username ? 'NON' : String(username);
-    return `${icon}・${priceDisplay}・${capeCount}-${name}`.slice(0, 100);
+    return `${icon}・${priceDisplay}・${name}`.slice(0, 100);
 }
-// Kênh stock theo mọi kiểu tên: …・3-cape, …・3-Steve account mc, …・3-Steve
-const STOCK_NAME_RE = /^[✅⌛]・[^・]+・\d+-.+$/u;
+// Kênh stock theo mọi kiểu tên: …・3-cape, …・3-Steve account mc, …・3-Steve, …・Steve
+const STOCK_NAME_RE = /^[✅⌛]・[^・]+・.+$/u;
 const USERNAME_RE = /^[A-Za-z0-9_]{1,16}$/;
 
 module.exports = { stockChannelName, STOCK_NAME_RE, USERNAME_RE, buildEditPatch, normCapes, CRED_FIELDS };

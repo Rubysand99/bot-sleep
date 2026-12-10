@@ -173,11 +173,10 @@ async function runStock(interaction) {
 
             const row = buildCardRow('available', accountKey, interaction.guildId);
 
-            const capeCount = capesInfo.count;
             const priceDisplay = formatPriceDisplay(price);
 
             // Xác định vị trí đăng (danh mục STOCK_ID: tạo kênh mới theo giá; kênh: đăng thẳng; chưa đặt: đăng tại chỗ)
-            const { targetChannel, isDifferentChannel } = await resolveStockTarget(interaction, stockChannelName('✅', priceDisplay, capeCount, username), { createChannel });
+            const { targetChannel, isDifferentChannel } = await resolveStockTarget(interaction, stockChannelName('✅', priceDisplay, username), { createChannel });
 
             let replyMessage;
             if (isDifferentChannel) {

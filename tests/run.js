@@ -586,7 +586,7 @@ const msgFor = (channel, authorId, content, member) => {
         await index.handleInteraction(it);
         assert.equal(guild.channels.created.length, before + 1, JSON.stringify(it.edits) + JSON.stringify(it.replies));
         const { ch, opts } = guild.channels.created.at(-1);
-        assert.equal(opts.name, '✅・120k・2-stk1');
+        assert.equal(opts.name, '✅・120k・stk1');
         const posted = ch.sent.at(-1);
         assert.ok(JSON.stringify(posted.embeds[0].toJSON()).includes(`<@${SELLER}>`), 'Seller = người được chọn');
         const acc = await db.getAccount('stk1');

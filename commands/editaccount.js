@@ -123,10 +123,10 @@ async function applyEdit(interaction, account, input, newName) {
                         .setImage(`attachment://${card.name}`)
                         .setColor('#2b2d31');
                     await msg.edit({ embeds: [embed], files: [new AttachmentBuilder(card.buffer, { name: card.name })], attachments: [], components: view.includes('username') ? [buildCardRow(account.status === 'LOCKED' ? 'locked' : 'available', acctKey, interaction.guildId)] : msg.components });
-                    // Tên kênh dạng ✅・160k・4-username: đổi theo giá / số cape / username mới
+                    // Tên kênh dạng ✅・160k・username: đổi theo giá / username mới (kênh tên kiểu cũ cũng đổi sang kiểu mới)
                     if (channel && STOCK_NAME_RE.test(channel.name || '') && (view.includes('price') || view.includes('capes') || view.includes('username'))) {
                         const icon = channel.name.startsWith('⌛') ? '⌛' : '✅';
-                        channel.setName(stockChannelName(icon, formatPriceDisplay(fresh.price), emojisCount(fresh.capes), fresh.username)).catch(() => null);
+                        channel.setName(stockChannelName(icon, formatPriceDisplay(fresh.price), fresh.username)).catch(() => null);
                     }
                 }
             } catch (err) {
@@ -149,7 +149,13 @@ module.exports = {
     async autocomplete(interaction) {
         const focused = interaction.options.getFocused();
         const accounts = await db.findAccounts({ status: { $in: ['AVAILABLE', 'LOCKED'] } });
-        await interaction.respond(require('../utils/listAcc').suggest(accounts, focused, { onlyStocked: true }));
+        // Chỉ acc còn stock: bỏ acc đã bán (kể cả bán tay mà kho chưa ghi SOLD)
+        const { cfg } = require('../utils/runtime');
+        await interaction.respond(require('../utils/listAcc').suggest(accounts, focused, {
+            onlyStocked: true,
+            channels: interaction.client.channels.cache,
+            soldCatIdOf: ch => String(cfg('SOLD_CATEGORY_ID', ch.guild) || '').trim() || null
+        }));
     },
 
     async execute(interaction) {
@@ -226,9 +232,3 @@ module.exports = {
     }
 };
 
-function emojisCount(capes) {
-    const t = String(capes || '').trim();
-    if (!t) return 0;
-    const em = t.match(/<a?:[a-zA-Z0-9_]+:[0-9]+>/g);
-    return em ? new Set(em).size : t.split(/[,\n]+/).map(x => x.trim()).filter(Boolean).length;
-}

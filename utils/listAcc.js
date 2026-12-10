@@ -39,12 +39,32 @@ function buildList(accounts, filter = 'chuaban', maxChars = 3800) {
 }
 
 // Gợi ý khi gõ ô `acc` (autocomplete): acc đang bán (+ đang khóa), lọc theo chữ đã gõ, tối đa 25 gợi ý, tên <= 100 ký tự
+// Acc đã bán nhưng kho chưa ghi SOLD (bán tay, kênh đổi ❌, kênh nằm ở danh mục Sold hoặc đã xóa) -> không còn stock.
+// channels: Map id -> kênh (client.channels.cache); soldCatIdOf(kênh) -> id danh mục Sold của server chứa kênh.
+function cardLooksSold(account, channels, soldCatIdOf = () => null) {
+    if (!channels || !account?.cardChannelId) return false;
+    const ch = channels.get(account.cardChannelId);
+    if (!ch) return true;                                       // kênh card đã bị xóa
+    if (String(ch.name || '').includes('❌')) return true;      // kênh đã đổi tên sang ❌ (đã bán)
+    const soldId = soldCatIdOf(ch);
+    if (soldId && ch.parentId) {
+        if (ch.parentId === soldId) return true;
+        const soldCat = channels.get(soldId), parent = channels.get(ch.parentId);
+        const base = String(soldCat?.name || '').trim().toLowerCase();
+        const pn = String(parent?.name || '').trim().toLowerCase();
+        if (base && pn.startsWith(base) && /^\s+\d+$/.test(pn.slice(base.length))) return true;   // "Sold 2", "Sold 3"...
+    }
+    return false;
+}
+
 // onlyStocked: chỉ acc đã đăng card trong kênh stock (có tin nhắn card)
-function suggest(accounts, query = '', { onlyStocked = false } = {}) {
+// channels / soldCatIdOf: bỏ acc mà kênh card cho thấy đã bán (xem cardLooksSold)
+function suggest(accounts, query = '', { onlyStocked = false, channels = null, soldCatIdOf } = {}) {
     const q = String(query || '').trim().toLowerCase();
     return accounts
         .filter(a => a.status === 'AVAILABLE' || a.status === 'LOCKED')
         .filter(a => !onlyStocked || (a.cardChannelId && a.cardMessageId))
+        .filter(a => !cardLooksSold(a, channels, soldCatIdOf))
         .filter(a => !q || String(a.username).toLowerCase().includes(q))
         .sort((x, y) => (ORDER[x.status] ?? 9) - (ORDER[y.status] ?? 9) || String(x.username).localeCompare(String(y.username)))
         .slice(0, 25)
@@ -56,4 +76,4 @@ function suggest(accounts, query = '', { onlyStocked = false } = {}) {
         });
 }
 
-module.exports = { suggest, buildList, accountLine, STATUS_LABEL, FILTERS };
+module.exports = { suggest, cardLooksSold, buildList, accountLine, STATUS_LABEL, FILTERS };

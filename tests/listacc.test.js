@@ -46,4 +46,19 @@ t('gợi ý /editaccount: chỉ acc đã đăng card trong kênh stock', () => {
     assert.deepStrictEqual(suggest(list, '', { onlyStocked: true }).map(x => x.value), ['coCard', 'khoaCoCard']);
     assert.strictEqual(suggest(list, '').length, 3);
 });
+t('gợi ý /editaccount: bỏ acc mà kênh card cho thấy đã bán', () => {
+    const ch = (id, name, parentId) => [id, { id, name, parentId }];
+    const channels = new Map([
+        ch('c1', '✅・160k・ok', 'stock'),
+        ch('c2', '❌・160k・ban', 'stock'),
+        ch('c3', '✅・160k・trongsold', 'sold'),
+        ch('c4', '✅・160k・sold2', 'sold2'),
+        ch('stock', 'Stock'), ch('sold', 'Sold'), ch('sold2', 'Sold 2')
+    ]);
+    const list = ['c1', 'c2', 'c3', 'c4', 'daxoa'].map((c, i) => ({ username: 'a' + i, status: 'AVAILABLE', cardChannelId: c, cardMessageId: 'm' }));
+    const r = suggest(list, '', { onlyStocked: true, channels, soldCatIdOf: () => 'sold' });
+    assert.deepStrictEqual(r.map(x => x.value), ['a0']);
+    // không có danh sách kênh: giữ hành vi cũ
+    assert.strictEqual(suggest(list, '', { onlyStocked: true }).length, 5);
+});
 console.log(`\n${pass} kiểm thử /listacc đạt`);

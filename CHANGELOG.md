@@ -1,6 +1,10 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Ảnh thanh toán payOS 3 khung
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Tên kênh stock gọn: ✅・160k・name, /editaccount chỉ hiện acc còn stock
+- Kênh stock tạo mới có dạng `✅・160k・username` (bỏ số cape). Kênh tên kiểu cũ đổi theo khi sửa giá / cape / username bằng `/editaccount`.
+- Ô `username` của `/editaccount` chỉ gợi ý acc còn stock: bỏ acc đã bán, kể cả acc bán tay mà kênh đã đổi ❌, đã nằm trong danh mục Sold hoặc đã bị xóa.
+
+## 10/12 · Ảnh thanh toán payOS 3 khung
 - Ảnh QR trong ticket payOS làm lại thành 3 khung: **Nhân vật 3D** (quay qua lại, nhấp nhô, tên acc bên dưới) · **Thông tin tài khoản & đơn hàng** (mặt nhân vật, username, Minecraft Java Edition (MFA), capes sở hữu với ô cape to, giá bán, "Tự động giao acc") · **Mã QR** bên phải.
 - Thanh tiêu đề trên cùng: tên shop · Cổng thanh toán tự động · mã đơn (nội dung chuyển khoản).
 
