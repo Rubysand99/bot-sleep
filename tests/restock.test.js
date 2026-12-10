@@ -20,6 +20,7 @@ t('tiêu đề, emoji cube, logo server, câu mặc định, danh sách kênh, N
     assert.ok(e.description.includes('> <a:c2muiten:1580407229671014569> <#111111111111111111>\n> <a:c2muiten:1580407229671014569> <#222222222222222222>'));
     assert.ok(e.description.includes('> ⚠️ **Lưu ý:** <#1574313882846101524>') || /> .* \*\*Lưu ý:\*\* <#1574313882846101524>/.test(e.description));
     assert.ok(!/discord\.gg/.test(e.description), 'không có link mời');
+    assert.ok(e.description.endsWith('<a:cenar_card_success:1546837455947304961> Bảo hành đầy đủ•<a:alarm:1546837401861754880> Hỗ trợ 24/7•<a:Moneyh:1580438137853710366> Uy tín hàng đầu'), 'dòng cuối');
     assert.strictEqual(e.thumbnail.url, 'https://cdn/icon.png');
     assert.strictEqual(e.image.url, `attachment://${r.BANNER_NAME}`);
     assert.ok(e.footer.text.includes('Cập nhật tự động'));

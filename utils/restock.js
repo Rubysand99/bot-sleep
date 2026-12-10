@@ -15,6 +15,19 @@ const BANNER_NAME = 'restock-banner.gif';
 const DEFAULT_TEXT = 'Kho acc Minecraft vừa được bổ sung hàng mới, xem ngay tại các kênh bên dưới:';
 const MAX_DESC = 4000;
 
+// Dòng cuối embed: Bảo hành • Hỗ trợ • Uy tín. Emoji custom bot không thấy thì dùng emoji thường
+const TRUST = [
+    ['<a:cenar_card_success:1546837455947304961>', '✅', 'Bảo hành đầy đủ'],
+    ['<a:alarm:1546837401861754880>', '⏰', 'Hỗ trợ 24/7'],
+    ['<a:Moneyh:1580438137853710366>', '💸', 'Uy tín hàng đầu']
+];
+function trustLine() {
+    return TRUST.map(([custom, fb, label]) => {
+        const p = emojis.parseEmoji(custom);
+        return `${p && emojis.isVisible(p.id) ? custom : fb} ${label}`;
+    }).join('•');
+}
+
 // Nội dung embed. channelIds: id kênh stock theo thứ tự; text: lời nhắn thay cho câu mặc định
 function buildRestockEmbed({ guild, channelIds = [], text = '', hasBanner = false, botAvatarUrl = null }) {
     const brand = profile.brand();
@@ -29,6 +42,7 @@ function buildRestockEmbed({ guild, channelIds = [], text = '', hasBanner = fals
     ];
     const note = stockNoteRows({ guild });
     const tail = note.length ? ['', ...note.map(l => `> ${l}`)] : [];
+    tail.push('', trustLine());
 
     const list = channelIds.length ? channelIds.map(id => `> ${arrow} <#${id}>`) : ['> *Hiện chưa có acc nào trong kho.*'];
     // Cắt bớt danh sách nếu quá dài, giữ nguyên phần đầu và khối Note

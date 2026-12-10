@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Emoji mũi tên ở danh sách kênh /restock
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Dòng Bảo hành • Hỗ trợ • Uy tín ở cuối /restock
+- Thông báo `/restock` có thêm dòng cuối: Bảo hành đầy đủ • Hỗ trợ 24/7 • Uy tín hàng đầu (emoji động; bot không thấy emoji thì dùng ✅ ⏰ 💸).
+
+## 10/12 · Emoji mũi tên ở danh sách kênh /restock
 - Mỗi dòng kênh stock trong thông báo `/restock` bắt đầu bằng emoji mũi tên động mới. Đổi được bằng `/emoji set vitri:restock_kenh`; bot không thấy emoji thì dùng ➡️.
 
 ## 10/12 · /editaccount mới: bảng chọn + form điền sẵn
