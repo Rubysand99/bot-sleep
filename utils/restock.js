@@ -19,6 +19,7 @@ const MAX_DESC = 4000;
 function buildRestockEmbed({ guild, channelIds = [], text = '', hasBanner = false, botAvatarUrl = null }) {
     const brand = profile.brand();
     const cube = emojis.text('restock', guild?.id || null);
+    const arrow = emojis.text('restock_kenh', guild?.id || null);
     const head = [
         `-# 💸 THÔNG BÁO RESTOCK — ${brand.toUpperCase()} 💸`,
         `## ${cube} RESTOCK — ${brand.toUpperCase()}`,
@@ -29,7 +30,7 @@ function buildRestockEmbed({ guild, channelIds = [], text = '', hasBanner = fals
     const note = stockNoteRows({ guild });
     const tail = note.length ? ['', ...note.map(l => `> ${l}`)] : [];
 
-    const list = channelIds.length ? channelIds.map(id => `> ➡️ <#${id}>`) : ['> *Hiện chưa có acc nào trong kho.*'];
+    const list = channelIds.length ? channelIds.map(id => `> ${arrow} <#${id}>`) : ['> *Hiện chưa có acc nào trong kho.*'];
     // Cắt bớt danh sách nếu quá dài, giữ nguyên phần đầu và khối Note
     const fixed = head.join('\n').length + tail.join('\n').length + 40;
     let shown = [];

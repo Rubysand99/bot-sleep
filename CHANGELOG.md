@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · /editaccount mới: bảng chọn + form điền sẵn
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Emoji mũi tên ở danh sách kênh /restock
+- Mỗi dòng kênh stock trong thông báo `/restock` bắt đầu bằng emoji mũi tên động mới. Đổi được bằng `/emoji set vitri:restock_kenh`; bot không thấy emoji thì dùng ➡️.
+
+## 10/12 · /editaccount mới: bảng chọn + form điền sẵn
 - `/editaccount username:<acc>` giờ chỉ cần chọn acc. Bot hiện bảng **CHỈNH SỬA TÀI KHOẢN** (chỉ bạn thấy) với 2 nút:
   - 🔐 **Tài khoản**: form Primary Email, Recovery Code, Security Email, Password, Secret Key.
   - ✨ **Minecraft**: form Username, Giá bán, Capes, Rank, Seller (ID).

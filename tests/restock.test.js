@@ -17,7 +17,7 @@ t('tiêu đề, emoji cube, logo server, câu mặc định, danh sách kênh, N
     assert.ok(e.description.includes('RESTOCK — ZIN YEAH STORE'));
     assert.ok(e.description.includes('<a:88103minecraftcube:1580207948993658960> **DANH SÁCH MỤC NHẬP LẠI:**'));
     assert.ok(e.description.includes(r.DEFAULT_TEXT));
-    assert.ok(e.description.includes('> ➡️ <#111111111111111111>\n> ➡️ <#222222222222222222>'));
+    assert.ok(e.description.includes('> <a:c2muiten:1580407229671014569> <#111111111111111111>\n> <a:c2muiten:1580407229671014569> <#222222222222222222>'));
     assert.ok(e.description.includes('> ⚠️ **Lưu ý:** <#1574313882846101524>') || /> .* \*\*Lưu ý:\*\* <#1574313882846101524>/.test(e.description));
     assert.ok(!/discord\.gg/.test(e.description), 'không có link mời');
     assert.strictEqual(e.thumbnail.url, 'https://cdn/icon.png');

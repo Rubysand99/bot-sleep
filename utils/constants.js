@@ -38,6 +38,7 @@ module.exports = {
     EMOJI_KEY: fromEnv('BILL_EMOJI_KEY', '<a:Key:1517919885034917988>'),
     EMOJI_WARNING: fromEnv('BILL_EMOJI_WARNING', '<:warning:1528241964527652975>'),
     EMOJI_RESTOCK: fromEnv('RESTOCK_EMOJI', '<a:88103minecraftcube:1580207948993658960>'),
+    EMOJI_RESTOCK_KENH: fromEnv('RESTOCK_EMOJI_KENH', '<a:c2muiten:1580407229671014569>'),
     EMOJI_OFFLINE: fromEnv('EMOJI_OFFLINE', '<a:X_offline:1545982880033800233>'),
 
     // Số legit của lần legit ĐẦU TIÊN khi chưa có dữ liệu (kênh đang hiện 632 thì legit kế tiếp là 633).
