@@ -1,5 +1,5 @@
 // Ảnh QR payOS kèm nhân vật Minecraft của acc đứng bên trái.
-// Có skin 3D: GIF động, nhân vật quay qua quay lại, vòng sáng dưới chân và đốm sáng bay (mã QR đứng yên).
+// Có skin 3D: GIF động, nhân vật quay qua quay lại và nhấp nhô lên xuống nhẹ, vòng sáng dưới chân và đốm sáng bay (mã QR đứng yên).
 // Chỉ có ảnh skin phẳng: PNG tĩnh. Không tải được skin: trả lại ảnh QR gốc.
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
@@ -113,7 +113,9 @@ async function composeQrWithSkin(qrBuf, username, deps = {}) {
             }
             // quay qua trái rồi qua phải như đang nhìn quanh
             const yaw = Math.sin(t * Math.PI * 2) * 0.95;
-            skin3d.drawPlayer(ctx, prepared, { cx: SKIN_W / 2, ground, s: (H - 130) / 32, yaw });
+            // nhấp nhô lên xuống nhẹ (2 nhịp mỗi vòng), vòng sáng dưới chân đứng yên
+            const bob = (1 - Math.cos(t * Math.PI * 4)) / 2 * 8;
+            skin3d.drawPlayer(ctx, prepared, { cx: SKIN_W / 2, ground: ground - 4 - bob, s: (H - 130) / 32, yaw });
             return ctx.getImageData(0, 0, W, H).data;
         };
 
