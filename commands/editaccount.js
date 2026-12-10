@@ -123,7 +123,7 @@ async function applyEdit(interaction, account, input, newName) {
                         .setImage(`attachment://${card.name}`)
                         .setColor('#2b2d31');
                     await msg.edit({ embeds: [embed], files: [new AttachmentBuilder(card.buffer, { name: card.name })], attachments: [], components: view.includes('username') ? [buildCardRow(account.status === 'LOCKED' ? 'locked' : 'available', acctKey, interaction.guildId)] : msg.components });
-                    // Tên kênh dạng ✅・160k・4-username account mc: đổi theo giá / số cape / username mới
+                    // Tên kênh dạng ✅・160k・4-username: đổi theo giá / số cape / username mới
                     if (channel && STOCK_NAME_RE.test(channel.name || '') && (view.includes('price') || view.includes('capes') || view.includes('username'))) {
                         const icon = channel.name.startsWith('⌛') ? '⌛' : '✅';
                         channel.setName(stockChannelName(icon, formatPriceDisplay(fresh.price), emojisCount(fresh.capes), fresh.username)).catch(() => null);
@@ -149,7 +149,7 @@ module.exports = {
     async autocomplete(interaction) {
         const focused = interaction.options.getFocused();
         const accounts = await db.findAccounts({ status: { $in: ['AVAILABLE', 'LOCKED'] } });
-        await interaction.respond(require('../utils/listAcc').suggest(accounts, focused));
+        await interaction.respond(require('../utils/listAcc').suggest(accounts, focused, { onlyStocked: true }));
     },
 
     async execute(interaction) {

@@ -62,6 +62,18 @@ t('GIF: tải 1 lần rồi dùng file đã lưu; link hết hạn thì xin link
     }
 });
 
+t('QR payOS: ghép nhân vật MC bên trái mã QR; không có skin thì giữ QR gốc', async () => {
+    const { createCanvas, loadImage } = require('@napi-rs/canvas');
+    const { composeQrWithSkin } = require('../utils/qrSkin');
+    const qr = await require('../utils/payos').qrToPng('test-qr');
+    const tex = createCanvas(64, 64); tex.getContext('2d').fillRect(0, 0, 64, 64);
+    const out = await composeQrWithSkin(qr, 'Steve', { fetchTexture: async () => tex });
+    const img = await loadImage(out);
+    assert.ok(img.width > img.height && img.height === 600, 'ảnh ngang: nhân vật + QR');
+    const same = await composeQrWithSkin(qr, 'Steve', { fetchTexture: async () => null, fetchSkinImage: async () => null });
+    assert.strictEqual(same, qr);
+});
+
 (async () => {
     for (const [name, fn] of tests) {
         try { await fn(); pass++; console.log(`  ✅ ${name}`); }

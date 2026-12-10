@@ -665,6 +665,8 @@ async function handleBuyInner(interaction) {
                     expiredAt: Math.floor(Date.now() / 1000) + expireMin * 60
                 });
                 payosQrBuf = await payos.qrToPng(link.qrCode);
+                // Ghép nhân vật Minecraft của acc đứng cạnh mã QR (lỗi thì giữ QR gốc)
+                payosQrBuf = await require('./utils/qrSkin').composeQrWithSkin(payosQrBuf, account.username);
                 payosLink = link;
                 log.info('PAYOS', 'Đã tạo link payOS cho đơn', { ticket: ticketChannel.id, orderCode: link.orderCode, soTien: numericAmount });
             } catch (err) {

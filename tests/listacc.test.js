@@ -37,4 +37,13 @@ t('gợi ý autocomplete: chỉ acc đang bán / khóa, lọc theo chữ, tối 
     const many = Array.from({ length: 60 }, (_, i) => ({ username: `acc${i}`, status: 'AVAILABLE' }));
     assert.strictEqual(suggest(many).length, 25);
 });
+t('gợi ý /editaccount: chỉ acc đã đăng card trong kênh stock', () => {
+    const list = [
+        { username: 'coCard', status: 'AVAILABLE', cardChannelId: '1', cardMessageId: '2' },
+        { username: 'chuaDang', status: 'AVAILABLE' },
+        { username: 'khoaCoCard', status: 'LOCKED', cardChannelId: '1', cardMessageId: '3' }
+    ];
+    assert.deepStrictEqual(suggest(list, '', { onlyStocked: true }).map(x => x.value), ['coCard', 'khoaCoCard']);
+    assert.strictEqual(suggest(list, '').length, 3);
+});
 console.log(`\n${pass} kiểm thử /listacc đạt`);

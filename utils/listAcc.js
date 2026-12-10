@@ -39,10 +39,12 @@ function buildList(accounts, filter = 'chuaban', maxChars = 3800) {
 }
 
 // Gợi ý khi gõ ô `acc` (autocomplete): acc đang bán (+ đang khóa), lọc theo chữ đã gõ, tối đa 25 gợi ý, tên <= 100 ký tự
-function suggest(accounts, query = '') {
+// onlyStocked: chỉ acc đã đăng card trong kênh stock (có tin nhắn card)
+function suggest(accounts, query = '', { onlyStocked = false } = {}) {
     const q = String(query || '').trim().toLowerCase();
     return accounts
         .filter(a => a.status === 'AVAILABLE' || a.status === 'LOCKED')
+        .filter(a => !onlyStocked || (a.cardChannelId && a.cardMessageId))
         .filter(a => !q || String(a.username).toLowerCase().includes(q))
         .sort((x, y) => (ORDER[x.status] ?? 9) - (ORDER[y.status] ?? 9) || String(x.username).localeCompare(String(y.username)))
         .slice(0, 25)

@@ -1,6 +1,11 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Dòng Bảo hành • Hỗ trợ • Uy tín ở cuối /restock
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Nhân vật MC cạnh QR payOS, tên kênh gọn hơn, gợi ý /editaccount
+- Ticket thanh toán bằng payOS: ảnh QR giờ có nhân vật Minecraft của acc đứng bên trái (kèm tên acc). Không tải được skin thì hiện QR như cũ.
+- Tên kênh stock bỏ chữ "account mc": `✅・160k・4-username`. Kênh cũ đổi theo khi sửa giá / cape / username.
+- Ô `username` của `/editaccount` chỉ gợi ý acc đang có card trong kênh stock.
+
+## 10/12 · Dòng Bảo hành • Hỗ trợ • Uy tín ở cuối /restock
 - Thông báo `/restock` có thêm dòng cuối: Bảo hành đầy đủ • Hỗ trợ 24/7 • Uy tín hàng đầu (emoji động; bot không thấy emoji thì dùng ✅ ⏰ 💸).
 
 ## 10/12 · Emoji mũi tên ở danh sách kênh /restock

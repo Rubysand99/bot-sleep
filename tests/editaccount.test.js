@@ -30,11 +30,11 @@ t('đăng nhập: chỉ ô được nhập, NON = xóa ô đó', () => {
     assert.deepStrictEqual(r.changed, ['credentials']);
     assert.deepStrictEqual(r.patch, {});
 });
-t('tên kênh stock: ✅・160k・4-username account mc', () => {
-    assert.strictEqual(stockChannelName('✅', '160k', 4, 'Steve'), '✅・160k・4-Steve account mc');
-    assert.strictEqual(stockChannelName('⌛', '1.2M', 0, 'non1a2b3c'), '⌛・1.2M・0-NON account mc');
-    assert.strictEqual(stockChannelName('✅', '160k', 4, ''), '✅・160k・4-NON account mc');
-    assert.ok(STOCK_NAME_RE.test('✅・190k・3-cape') && STOCK_NAME_RE.test('⌛・160k・4-Steve account mc') && STOCK_NAME_RE.test('✅・160k・4-steve-account-mc'));
+t('tên kênh stock: ✅・160k・4-username', () => {
+    assert.strictEqual(stockChannelName('✅', '160k', 4, 'Steve'), '✅・160k・4-Steve');
+    assert.strictEqual(stockChannelName('⌛', '1.2M', 0, 'non1a2b3c'), '⌛・1.2M・0-NON');
+    assert.strictEqual(stockChannelName('✅', '160k', 4, ''), '✅・160k・4-NON');
+    assert.ok(STOCK_NAME_RE.test('✅・190k・3-cape') && STOCK_NAME_RE.test('⌛・160k・4-Steve account mc') && STOCK_NAME_RE.test('✅・160k・4-steve-account-mc') && STOCK_NAME_RE.test('✅・160k・4-Steve'));
     assert.ok(!STOCK_NAME_RE.test('❌・190k・3-cape') && !STOCK_NAME_RE.test('chat-chung'));
 });
 t('username mới hợp lệ: 1-16 ký tự chữ, số, _', () => {
