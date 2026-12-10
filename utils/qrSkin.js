@@ -1,5 +1,5 @@
 // Ảnh thanh toán payOS trong ticket: 3 khung (nhân vật 3D · mã QR · thông tin acc & đơn hàng) + thanh tiêu đề có mã đơn.
-// Có skin 3D: GIF động, nhân vật quay qua quay lại và nhấp nhô lên xuống nhẹ, vòng sáng dưới chân, đốm sáng bay (mã QR đứng yên).
+// Có skin 3D: GIF động, nhân vật quay qua lại theo mẫu chuẩn (skin3d.swingYaw) trên bệ tròn mờ (mã QR đứng yên).
 // Không dựng được 3D: PNG tĩnh (ảnh skin phẳng nếu có, không có thì khung trái để trống). Lỗi bất ngờ: trả lại ảnh QR gốc.
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
@@ -157,25 +157,6 @@ async function drawStatic(ctx, d, deps) {
 
 const GROUND = L.y + L.h - 90;
 const CX = L.x + L.w / 2;
-function drawRing(ctx, t) {
-    const pulse = 0.75 + 0.25 * Math.sin(t * Math.PI * 4);
-    ctx.save();
-    ctx.translate(CX, GROUND + 4);
-    ctx.scale(1, 0.28);
-    const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 110);
-    glow.addColorStop(0, `rgba(182,155,255,${(0.35 * pulse).toFixed(2)})`);
-    glow.addColorStop(1, 'rgba(182,155,255,0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(0, 0, 110, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = `rgba(200,185,255,${(0.8 * pulse).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(0, 0, 72, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = `rgba(200,185,255,${(0.45 * pulse).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-}
-
 // data: { qrBuf, username, price (số tiền), capes, orderCode, brand }
 // deps (kiểm thử): { fetchTexture, fetchSkinImage, fetchBuffer }
 // Trả về { buffer, name } (qr.gif / qr.png)
@@ -203,7 +184,7 @@ async function renderPaymentImage(data, deps = {}) {
 
         if (!prepared) {
             const ctx = base.getContext('2d');
-            drawRing(ctx, 0);
+            skin3d.drawPedestal(ctx, CX, GROUND, (GROUND - L.y - 90) / 32);
             if (flat) {
                 const maxH = GROUND - L.y - 80, maxW = L.w - 80;
                 const r = Math.min(maxW / flat.width, maxH / flat.height);
@@ -213,25 +194,14 @@ async function renderPaymentImage(data, deps = {}) {
             return { buffer: base.toBuffer('image/png'), name: 'qr.png' };
         }
 
-        // GIF: mỗi khung vẽ lại nhân vật, vòng sáng và đốm sáng trên nền đứng yên
+        // GIF: mỗi khung vẽ lại nhân vật quay qua lại (skin3d.swingYaw) trên bệ tròn mờ, nền đứng yên
         const canvas = createCanvas(W, H);
         const ctx = canvas.getContext('2d');
-        const sparks = Array.from({ length: 14 }, (_, i) => ({
-            x: L.x + 30 + ((i * 97) % (L.w - 60)), y0: L.y + 80 + ((i * 173) % (L.h - 200)), sp: 0.6 + (i % 4) * 0.25, ph: (i * 0.37) % 1
-        }));
         const scale = (GROUND - L.y - 90) / 32;
         const frame = (t) => {
             ctx.drawImage(base, 0, 0);
-            drawRing(ctx, t);
-            for (const p of sparks) {
-                const k = (t * p.sp + p.ph) % 1;
-                ctx.fillStyle = `rgba(220,210,255,${(0.75 * Math.sin(k * Math.PI)).toFixed(2)})`;
-                ctx.fillRect(Math.round(p.x), Math.round(p.y0 - k * 40), 3, 3);
-            }
-            // quay qua trái rồi qua phải, nhấp nhô lên xuống nhẹ (2 nhịp mỗi vòng)
-            const yaw = Math.sin(t * Math.PI * 2) * 0.95;
-            const bob = (1 - Math.cos(t * Math.PI * 4)) / 2 * 8;
-            skin3d.drawPlayer(ctx, prepared, { cx: CX, ground: GROUND - 4 - bob, s: scale, yaw });
+            skin3d.drawPedestal(ctx, CX, GROUND, scale);
+            skin3d.drawPlayer(ctx, prepared, { cx: CX, ground: GROUND, s: scale, yaw: skin3d.swingYaw(t) });
             return ctx.getImageData(0, 0, W, H).data;
         };
 

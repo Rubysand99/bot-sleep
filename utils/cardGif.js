@@ -353,14 +353,11 @@ async function encode(bgBuffer, data, W, frameStep) {
         ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
         if (BG_BLUR > 0) ctx.filter = 'none';
         ctx.drawImage(overlay, 0, 0);
-        // Nhân vật quay qua trái rồi qua phải, nhấp nhô nhẹ (2 nhịp mỗi vòng GIF), vòng sáng dưới chân + đốm sáng bay
+        // Nhân vật quay qua lại theo mẫu chuẩn (skin3d.swingYaw), đứng trên bệ tròn mờ
         if (overlay._skin) {
             const k = overlay._skin;
-            drawRing(ctx, k.cx, k.ground, k.unit, phase);
-            drawSparks(ctx, k.cx, k.ground, k.unit, phase);
-            const yaw = Math.sin(phase * Math.PI * 2) * 0.95;
-            const bob = (1 - Math.cos(phase * Math.PI * 4)) / 2 * k.unit * 0.8;
-            skin3d.drawPlayer(ctx, k.skin, { cx: k.cx, ground: k.ground - k.unit * 0.4 - bob, s: k.unit, yaw });
+            skin3d.drawPedestal(ctx, k.cx, k.ground, k.unit);
+            skin3d.drawPlayer(ctx, k.skin, { cx: k.cx, ground: k.ground, s: k.unit, yaw: skin3d.swingYaw(phase) });
         }
         return ctx.getImageData(0, 0, W, H).data;
     };
@@ -403,38 +400,6 @@ async function encode(bgBuffer, data, W, frameStep) {
 }
 
 // Trả về { buffer, name }: GIF nếu làm được, lỗi / thiếu nền GIF thì rơi về ảnh PNG tĩnh cũ
-// Vòng sáng nhấp nháy dưới chân nhân vật (giống ảnh thanh toán payOS); u = 1 "pixel skin" trên ảnh
-function drawRing(ctx, cx, ground, u, t) {
-    const pulse = 0.75 + 0.25 * Math.sin(t * Math.PI * 4);
-    ctx.save();
-    ctx.translate(cx, ground + u * 0.4);
-    ctx.scale(1, 0.28);
-    const R = u * 11.3;
-    const glow = ctx.createRadialGradient(0, 0, u, 0, 0, R);
-    glow.addColorStop(0, `rgba(182,155,255,${(0.35 * pulse).toFixed(2)})`);
-    glow.addColorStop(1, 'rgba(182,155,255,0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = Math.max(2, u * 0.6);
-    ctx.strokeStyle = `rgba(200,185,255,${(0.8 * pulse).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(0, 0, u * 7.4, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = Math.max(1, u * 0.3);
-    ctx.strokeStyle = `rgba(200,185,255,${(0.45 * pulse).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(0, 0, u * 4.9, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-}
-
-// Đốm sáng bay lên quanh nhân vật
-const SPARKS = Array.from({ length: 12 }, (_, i) => ({ dx: ((i * 97) % 200) / 100 - 1, dy: ((i * 173) % 100) / 100, sp: 0.6 + (i % 4) * 0.25, ph: (i * 0.37) % 1 }));
-function drawSparks(ctx, cx, ground, u, t) {
-    const size = Math.max(2, Math.round(u * 0.3));
-    for (const p of SPARKS) {
-        const k = (t * p.sp + p.ph) % 1;
-        ctx.fillStyle = `rgba(220,210,255,${(0.75 * Math.sin(k * Math.PI)).toFixed(2)})`;
-        ctx.fillRect(Math.round(cx + p.dx * u * 13), Math.round(ground - u * 4 - p.dy * u * 30 - k * u * 4), size, size);
-    }
-}
-
 async function renderStockCard(data) {
     const gifs = listBackgrounds();
     if (gifs.length) {

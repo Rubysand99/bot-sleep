@@ -106,4 +106,31 @@ function drawPlayer(ctx, skin, { cx, ground, s, yaw = 0, pitch = 0.12 }) {
     ctx.restore();
 }
 
-module.exports = { prepareSkin, drawPlayer };
+// Chuyển động chuẩn cho mọi GIF có nhân vật (đo theo mẫu 24 khung / 2,16 giây):
+// t = 0..1 trong 1 vòng GIF. Nhân vật quay sang trái gần ngang (~-85°) rồi về hơi nghiêng phải (~+25°), không nhấp nhô.
+const SWING_CENTER = -30 * Math.PI / 180, SWING_AMP = 55 * Math.PI / 180;
+function swingYaw(t) {
+    return SWING_CENTER - SWING_AMP * Math.cos(Math.PI * 2 * (t - 7 / 24));
+}
+
+// Bệ tròn mờ dưới chân (elip dẹt, viền xanh nhạt 2 vòng). u = số px mỗi đơn vị skin
+function drawPedestal(ctx, cx, ground, u) {
+    ctx.save();
+    ctx.translate(cx, ground + u * 0.6);
+    ctx.scale(1, 0.3);
+    const R = u * 6.8;
+    const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+    fill.addColorStop(0, 'rgba(150,185,255,0.20)');
+    fill.addColorStop(1, 'rgba(150,185,255,0.06)');
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = Math.max(1.5, u * 0.45);
+    ctx.strokeStyle = 'rgba(170,200,255,0.45)';
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = Math.max(1, u * 0.3);
+    ctx.strokeStyle = 'rgba(170,200,255,0.35)';
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+}
+
+module.exports = { prepareSkin, drawPlayer, swingYaw, drawPedestal };
