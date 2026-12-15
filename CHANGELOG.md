@@ -1,6 +1,12 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Đổi emoji dòng Capes trên embed stock
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Thay emoji thường bằng emoji custom
+- Embed thông tin tài khoản (bot gửi cho khách): tiêu đề 2 cánh xanh, Username, Rank, Capes, Primary Email, Recovery Code, Security Email, Password, Secret Key, dòng legit và ô Đơn giá dùng emoji custom.
+- Bill (Đơn giá / Rank / Capes), thông tin thanh toán (Số tiền), embed `/done` và `/dang_anh` (💰) dùng emoji Moneyh.
+- Embed stock: 2 cánh xanh tiêu đề MFA LISTING đổi sang bộ mới, emoji Rank đổi sang King mới, dòng Điều khoản (Note, /restock) dùng emoji alarm.
+- Bot không thấy emoji custom (khác server) thì tự dùng lại emoji thường như cũ.
+
+## 15/12 · Đổi emoji dòng Capes trên embed stock
 - Dòng Capes dùng emoji `capes` mới; nhiều cape hiện cạnh nhau cách nhau 1 khoảng trắng: `Capes:<cape1> <cape2>`.
 
 ## 15/12 · Embed bảng xếp hạng có GIF banner

@@ -29,6 +29,7 @@ const { isValidSnowflake, isOwnerId, checkStaffOrOwner } = require('./utils/perm
 const { generateTransferMemo, buildVietQRUrl, prepareQrImage } = require('./utils/vietqr');
 const { buildCardRow } = require('./utils/cardButtons');
 const emojis = require('./utils/emojis');
+const { fx } = emojis;
 const { sendTranscript } = require('./utils/transcript');
 const { stickyCache } = require('./utils/cache');
 const { buildHelpEmbed } = require('./utils/help');
@@ -249,24 +250,24 @@ function buildCredentialsEmbed(account, creds, guild, ctx = {}) {
     const legitLine = `+1 legit ${ctx.sellerId ? `<@${ctx.sellerId}>` : '@seller'} ${ctx.priceText && ctx.priceText !== 'N/A' ? `${ctx.priceText} ` : ''}${hasRealName ? targetUsername : ''}`.trim();
 
     return new EmbedBuilder()
-        .setTitle(`🧿 THÔNG TIN TÀI KHOẢN: ${targetUsername} 🧿`)
+        .setTitle(`${fx('<a:vrn_canhxanhtrai:1582233436691898560>', '🧿')} THÔNG TIN TÀI KHOẢN: ${targetUsername} ${fx('<a:vrn_canhxanhphai:1582233334451535882>', '🧿')}`)
         .setColor('#00FF00')
         .setDescription(
-            `🪪 **Username:** ${v(hasRealName ? targetUsername : 'NON')}\n` +
-            `🏅 **Rank:** ${v(account?.rank)}\n` +
-            `🧣 **Capes:** ${v(capes)}\n\n` +
-            `📧 **Primary Email:** ${v(creds.primaryEmail)}\n` +
-            `🔑 **Recovery Code:** ${v(creds.recoveryCode)}\n` +
-            `🛡️ **Security Email:** ${v(creds.securityEmail)}\n` +
-            `🔒 **Password:** ${v(creds.password)}\n` +
-            `🗝️ **Secret Key:** ${v(creds.secretKey)}\n\n` +
-            `🟢 Hãy legit ở ${vouchRef} đây để được bảo hành\n` +
+            `${fx('<:Name:1582232179574968501>', '🪪')} **Username:** ${v(hasRealName ? targetUsername : 'NON')}\n` +
+            `${fx('<a:King:1582018868157878503>', '🏅')} **Rank:** ${v(account?.rank)}\n` +
+            `${fx('<a:capes:1582233235251925313>', '🧣')} **Capes:** ${v(capes)}\n\n` +
+            `${fx('<a:minecraftcube:1577538477250052226>', '📧')} **Primary Email:** ${v(creds.primaryEmail)}\n` +
+            `${fx('<a:c2muiten:1579723511461843064>', '🔑')} **Recovery Code:** ${v(creds.recoveryCode)}\n` +
+            `${fx('<a:setting:1582249610775371777>', '🛡️')} **Security Email:** ${v(creds.securityEmail)}\n` +
+            `${fx('<a:Key:1582307774732173412>', '🔒')} **Password:** ${v(creds.password)}\n` +
+            `${fx('<a:44503lockkey:1582249645004824667>', '🗝️')} **Secret Key:** ${v(creds.secretKey)}\n\n` +
+            `${fx('<a:1420362408937132113:1564401878995832934>', '🟢')} Hãy legit ở ${vouchRef} đây để được bảo hành\n` +
             `\`${legitLine}\``
         )
         .addFields(
             { name: '🧑‍💼 Seller', value: ctx.sellerName || 'N/A', inline: true },
             { name: '👤 Buyer', value: ctx.buyerName || 'N/A', inline: true },
-            { name: '💰 Đơn giá', value: ctx.priceText || 'N/A', inline: true }
+            { name: `${fx('<a:Moneyh:1580438137853710366>', '💰')} Đơn giá`, value: ctx.priceText || 'N/A', inline: true }
         )
         .setFooter({ text: `${profile.brand()} • Cảm ơn bạn đã tin tưởng và ủng hộ!`, iconURL: guild?.iconURL() || undefined })
         .setTimestamp()
@@ -682,7 +683,7 @@ async function handleBuyInner(interaction) {
         if (payosLink) {
             qrSource = 'payos';
             qrInfoText =
-                `💰 **Số tiền:** \`${displayPrice}\`\n` +
+                `${fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền:** \`${displayPrice}\`\n` +
                 (payosLink.accountNumber ? `💳 **Số tài khoản:** \`${payosLink.accountNumber}\`\n` : '') +
                 (payosLink.accountName ? `👤 **Chủ tài khoản:** \`${payosLink.accountName}\`\n` : '') +
                 `\n*Hãy **quét mã QR bên dưới** (đã điền sẵn số tiền và nội dung, không sửa). Bot tự động xác nhận và giao tài khoản khi nhận đủ tiền.*`;
@@ -692,19 +693,19 @@ async function handleBuyInner(interaction) {
                 `🏦 **Ngân hàng:** \`${sellerQR.bankName}\`\n` +
                 `💳 **Số tài khoản:** \`${sellerQR.accountNumber}\`\n` +
                 `👤 **Chủ tài khoản:** \`${sellerQR.bankType || 'N/A'}\`\n` +
-                `💰 **Số tiền:** \`${displayPrice}\`\n` +
+                `${fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền:** \`${displayPrice}\`\n` +
                 `📝 **Nội dung CK:** \`${transferMemo}\``;
         } else if (linkQr) {
             qrSource = 'LINK_QR';
             qrImageUrl = linkQr;
             qrInfoText =
-                `💰 **Số tiền:** \`${displayPrice}\`\n` +
+                `${fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền:** \`${displayPrice}\`\n` +
                 `📝 **Nội dung CK:** \`${transferMemo}\`\n\n` +
                 `*Mã QR thanh toán của Shop (nhớ ghi đúng nội dung chuyển khoản):*`;
         } else {
             qrSource = 'khong_co';
             qrInfoText =
-                `💰 **Số tiền:** \`${displayPrice}\`\n` +
+                `${fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền:** \`${displayPrice}\`\n` +
                 `📝 **Nội dung CK:** \`${transferMemo}\`\n\n` +
                 `⚠ Người bán (<@${sellerId || ownerId}>) chưa cài đặt mã QR ngân hàng bằng lệnh \`/set_qr\`! Vui lòng gửi STK trực tiếp tại đây.`;
         }
@@ -1012,10 +1013,10 @@ async function handleConfirm(interaction) {
                     .addFields(
                         { name: '👤 Buyer', value: `${buyerMention}\n${buyerTag}`, inline: true },
                         { name: '🧑‍💼 Seller', value: sellerId ? `<@${sellerId}>\n${sellerUser?.username ? `@${sellerUser.username}` : ''}`.trim() : 'N/A', inline: true },
-                        { name: '💰 Đơn giá', value: `\`${targetPrice}\``, inline: true },
+                        { name: `${fx('<a:Moneyh:1580438137853710366>', '💰')} Đơn giá`, value: `\`${targetPrice}\``, inline: true },
                         { name: '🎮 Tài khoản stock', value: `\`${targetUsername}\``, inline: true },
-                        { name: '🏅 Rank', value: String(account?.rank || 'NON').slice(0, 1000), inline: true },
-                        { name: '🧣 Capes', value: String(account?.capes || '').trim().slice(0, 1000) || '*(không có)*', inline: true },
+                        { name: `${fx('<a:King:1582018868157878503>', '🏅')} Rank`, value: String(account?.rank || 'NON').slice(0, 1000), inline: true },
+                        { name: `${fx('<a:capes:1582233235251925313>', '🧣')} Capes`, value: String(account?.capes || '').trim().slice(0, 1000) || '*(không có)*', inline: true },
                         { name: '💳 Phương thức', value: ticket.paymentMethod || '*(không rõ)*', inline: true },
                         { name: '📍 Kênh', value: `Ticket: <#${interaction.channelId}>${(ticket.cardChannelId || account?.cardChannelId) ? `\nCard: <#${ticket.cardChannelId || account?.cardChannelId}>` : ''}`, inline: true },
                         { name: '🕒 Thời gian', value: `<t:${unix}:F> (<t:${unix}:R>)` }
@@ -1302,7 +1303,7 @@ async function handleInteractionInner(interaction) {
                              `👤 **Username:** \`${parsed.username}\`\n` +
                              `🧑‍💼 **Người bán:** <@${keptSellerId || interaction.user.id}>\n` +
                              `✨ **Capes:** ${parsed.capes || '(Không có)'}\n` +
-                             `📧 **Primary Email:** \`${maskEmail(parsed.credentials.primaryEmail)}\`\n` +
+                             `${fx('<a:minecraftcube:1577538477250052226>', '📧')} **Primary Email:** \`${maskEmail(parsed.credentials.primaryEmail)}\`\n` +
                              (parsed.hasCredentials
                                  ? `🔐 **Thông tin đăng nhập:** đã mã hóa và lưu an toàn\n`
                                  : `⚠️ **Không đọc được thông tin đăng nhập nào** (Password, Email, Secret Key...). Bot sẽ không tự DM được khi bán!\n`) +
@@ -1939,7 +1940,7 @@ async function handleMessageInner(message) {
                     const ownerEmbed = new EmbedBuilder()
                         .setTitle(`💳 THANH TOÁN: OWNER SHOP`)
                         .setColor('#00FFAA')
-                        .setDescription(`💰 **Số tiền:** \`${amountText}\`\n📝 **Nội dung:** \`${note}\``)
+                        .setDescription(`${fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền:** \`${amountText}\`\n📝 **Nội dung:** \`${note}\``)
                         .setImage(process.env.LINK_QR)
                         .setFooter({ text: profile.current().name })
                         .setTimestamp();
@@ -1958,7 +1959,7 @@ async function handleMessageInner(message) {
                     `👤 **Chủ tài khoản:** \`${staffQR.bankType || 'N/A'}\`\n` +
                     `🏦 **Ngân hàng:** \`${staffQR.bankName}\`\n` +
                     `🔢 **Số tài khoản:** \`${staffQR.accountNumber}\`\n` +
-                    `💰 **Số tiền:** \`${amountText}\`\n` +
+                    `${fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền:** \`${amountText}\`\n` +
                     `📝 **Nội dung:** \`${note}\``
                 )
                 .setFooter({ text: `${profile.current().name} • VietQR` })

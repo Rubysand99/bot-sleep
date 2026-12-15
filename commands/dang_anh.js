@@ -65,7 +65,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setDescription(
                     `${emojis.text('info', interaction.guildId)} **Seller:** <@${sellerId}>\n` +
-                    `💰 **Giá:** ${formatPriceDisplay(price)}`
+                    `${emojis.fx('<a:Moneyh:1580438137853710366>', '💰')} **Giá:** ${formatPriceDisplay(price)}`
                 )
                 .setImage(`attachment://${fileName}`)
                 .setColor('#2b2d31');

@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const db = require('../utils/db');
 const { parseAmount, formatVND } = require('../utils/money');
+const emojis = require('../utils/emojis');
 const { checkStaffOrOwner } = require('../utils/permissions');
 const { refreshLeaderboardMessage } = require('./leaderboard');
 const milestones = require('../utils/milestones');
@@ -64,7 +65,7 @@ async function processDone({ channelId, customerId, amountText, orders = 1, user
         .setColor('#00FFAA')
         .setDescription(
             `👤 **Khách hàng:** <@${customerId}>\n` +
-            `💰 **Số tiền vừa nạp:** \`${formatVND(amount)}\`\n` +
+            `${emojis.fx('<a:Moneyh:1580438137853710366>', '💰')} **Số tiền vừa nạp:** \`${formatVND(amount)}\`\n` +
             `📦 **Số đơn cộng thêm:** \`${ordersCount} đơn\`\n\n` +
             `**Tổng tích lũy của khách:**\n` +
             `> 💵 Tổng chi tiêu: **${formatVND(updated.totalSpent)}**\n` +

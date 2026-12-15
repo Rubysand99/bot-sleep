@@ -385,7 +385,8 @@ const msgFor = (channel, authorId, content, member) => {
         const f = Object.fromEntries(e.fields.map(x => [x.name, x.value]));
         assert.ok(f['🧑‍💼 Seller'] && f['🧑‍💼 Seller'] !== 'N/A', 'có tên seller');
         assert.equal(f['👤 Buyer'], buyer.username, 'có tên buyer');
-        assert.ok(/\d/.test(f['💰 Đơn giá']) && f['💰 Đơn giá'].includes('đ'), 'có đơn giá: ' + f['💰 Đơn giá']);
+        const priceKey = '<a:Moneyh:1580438137853710366> Đơn giá';
+        assert.ok(/\d/.test(f[priceKey]) && f[priceKey].includes('đ'), 'có đơn giá: ' + f[priceKey]);
         for (const v of ['`dmcard1`', '`pw-dmcard1`', '`a@b.c`', '`s@b.c`', '`rc`', '`sk`', 'MVP', '+1 legit <@']) {
             assert.ok(e.description.includes(v), 'DM buyer phải đủ thông tin: ' + v);
         }
@@ -1456,7 +1457,7 @@ const msgFor = (channel, authorId, content, member) => {
         const g = { id: 'GN', channels: { cache: new Map([['1574313882846101524', {}]]) } };
         const d = buildStockDescription({ guild: g, username: 'xax3026', price: 160000, capes: 'Pan, Common', rank: '', sellerId: SELLER });
         const lines = d.split('\n');
-        assert.ok(/ MFA LISTING<a:vrn_canhxanhphai:1548729315808649237>$/.test(lines[0]) && lines[0].startsWith('<a:vrn_canhxanhtrai:1548729242622103642> '));
+        assert.ok(/ MFA LISTING<a:vrn_canhxanhphai:1582233334451535882>$/.test(lines[0]) && lines[0].startsWith('<a:vrn_canhxanhtrai:1582233436691898560> '));
         assert.strictEqual(lines[1], '<:Name:1582232179574968501> Username:xax3026');
         assert.strictEqual(lines[2], '<a:fr_cardpepe1:1582230747845234878> Price:160k');
         assert.strictEqual(lines[3], '<a:capes:1582233235251925313> Capes:Pan, Common');

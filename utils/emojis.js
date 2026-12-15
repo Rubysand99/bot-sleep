@@ -154,8 +154,14 @@ function resolveInput(input, client, guild) {
     return { ok: false, error: 'Không nhận ra đây là emoji. Hãy chọn emoji từ bảng emoji, gõ **tên** emoji của server, dán mã `<:tên:id>` hoặc ID emoji.' };
 }
 
+// Emoji custom cố định trong code: thấy được thì dùng, không thì dùng emoji thường
+function fx(custom, fallback) {
+    const p = parseEmoji(custom);
+    return p && isVisible(p.id) ? custom : fallback;
+}
+
 module.exports = {
-    SLOTS, activeSlots, legitCount, slotOf, parseEmoji, resolveInput,
+    fx, SLOTS, activeSlots, legitCount, slotOf, parseEmoji, resolveInput,
     clearOverrides, setOverride, getOverride, configured, sourceOf,
     setEmojiChecker, isVisible, effective, text, reactionChain, legitConfigured
 };

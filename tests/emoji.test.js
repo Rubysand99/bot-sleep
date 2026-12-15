@@ -114,8 +114,8 @@ t('Zin Yeah Store (cartone): đúng 5 emoji legit theo thứ tự; drew giữ 3'
 });
 t('embed MFA LISTING: emoji custom mặc định; bot không thấy thì dùng emoji thường', () => {
     const m = load();
-    assert.strictEqual(m.text('listing', 'G1'), '<a:vrn_canhxanhtrai:1548729242622103642>');
-    assert.strictEqual(m.text('listing_r', 'G1'), '<a:vrn_canhxanhphai:1548729315808649237>');
+    assert.strictEqual(m.text('listing', 'G1'), '<a:vrn_canhxanhtrai:1582233436691898560>');
+    assert.strictEqual(m.text('listing_r', 'G1'), '<a:vrn_canhxanhphai:1582233334451535882>');
     assert.strictEqual(m.text('note', 'G1'), '<a:Note:1582249561605546035>');
     m.setEmojiChecker(() => false);
     assert.strictEqual(m.text('listing', 'G1'), '✨');

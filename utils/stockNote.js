@@ -17,7 +17,7 @@ function stockNoteRows({ guild }) {
     const gid = guild?.id || null;
     const chId = (envName, ...alsoCfg) => cfg(envName, guild) || alsoCfg.map(n => cfg(n, guild)).find(Boolean) || '';
     return noteLines([
-        ['📜', 'Điều khoản', chId('BILL_KENH_DIEUKHOAN')],
+        [emojis.fx('<a:alarm:1546837401861754880>', '📜'), 'Điều khoản', chId('BILL_KENH_DIEUKHOAN')],
         [emojis.text('settings', gid), 'Cách đổi thông tin', chId('BILL_KENH_DOITHONGTIN')],
         [emojis.text('key', gid), 'Nếu có 2fa', chId('BILL_KENH_2FA', 'KENH_2FA')],
         [emojis.text('warning', gid), 'Lưu ý', chId('BILL_KENH_LUUY')]
@@ -32,7 +32,7 @@ function buildStockNote({ guild }) {
     };
     const chId = (envName, ...alsoCfg) => cfg(envName, guild) || alsoCfg.map(n => cfg(n, guild)).find(Boolean) || '';
     const rows = [
-        ['📜', 'Điều khoản', chId('BILL_KENH_DIEUKHOAN')],
+        [emojis.fx('<a:alarm:1546837401861754880>', '📜'), 'Điều khoản', chId('BILL_KENH_DIEUKHOAN')],
         [E.settings, 'Cách đổi thông tin', chId('BILL_KENH_DOITHONGTIN')],
         [E.key, 'Nếu có 2fa', chId('BILL_KENH_2FA', 'KENH_2FA')],
         [E.warning, 'Lưu ý', chId('BILL_KENH_LUUY')]
