@@ -116,7 +116,7 @@ t('embed MFA LISTING: emoji custom mặc định; bot không thấy thì dùng e
     const m = load();
     assert.strictEqual(m.text('listing', 'G1'), '<a:vrn_canhxanhtrai:1548729242622103642>');
     assert.strictEqual(m.text('listing_r', 'G1'), '<a:vrn_canhxanhphai:1548729315808649237>');
-    assert.strictEqual(m.text('note', 'G1'), '<a:Note:1518023890180378654>');
+    assert.strictEqual(m.text('note', 'G1'), '<a:Note:1582249561605546035>');
     m.setEmojiChecker(() => false);
     assert.strictEqual(m.text('listing', 'G1'), '✨');
     assert.strictEqual(m.text('warning', 'G1'), '⚠️');
