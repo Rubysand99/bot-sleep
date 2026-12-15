@@ -98,7 +98,8 @@ function vouchChannelRef(guild) {
 
 function soldEmbedDescription(guild) {
     const ref = vouchChannelRef(guild);
-    return `## Acc đã được bán${ref ? ` check ${ref}` : ''} ${emojis.text('offline', guild?.id || guild)}`;
+    const l = fx('<a:CanhTrai:1582310853112369202>', '🔴'), r = fx('<a:CanhPhai:1582310822095364238>', '🔴');
+    return `# ${l} **Acc đã được bán** ${r}${ref ? `\ncheck ${ref}` : ''}`;
 }
 
 // Đổi tên kênh ở nền (Discord giới hạn 2 lần đổi tên / 10 phút, không để nó chặn luồng chính)
