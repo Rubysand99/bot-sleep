@@ -926,7 +926,7 @@ const msgFor = (channel, authorId, content, member) => {
         assert.ok(m.deleted);
         assert.ok(cardMsg.edits.at(-1).components[0].components[0].data.custom_id.startsWith('sold_acc_'));
         assert.ok(JSON.stringify(cardCh.sent).includes('Acc đã được bán'));
-        assert.ok(JSON.stringify(cardCh.sent).includes('# <a:CanhTrai:1582310853112369202> **Acc đã được bán** <a:CanhPhai:1582310822095364238>'));
+        assert.ok(JSON.stringify(cardCh.sent).includes('# <a:CanhTrai:1582310853112369202> **Acc đã được bán**<a:CanhPhai:1582310822095364238>\\n## **<a:1420362408937132113:1564401878995832934> Check legit tại'));
     });
 
     await test('"sold": danh mục Sold không thuộc server / danh mục đầy -> vẫn đánh dấu SOLD và báo rõ lý do trong kênh', async () => {

@@ -1,7 +1,7 @@
 # Nhật ký cập nhật
 
 Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Tin "Acc đã được bán" có 2 cánh
-- Tin báo bán đổi thành `# <cánh trái> **Acc đã được bán** <cánh phải>`, dòng `check <kênh vouch>` xuống hàng dưới. Bot không thấy emoji thì dùng 🔴.
+- Tin báo bán gồm 2 dòng chữ to: `# <cánh trái> **Acc đã được bán**<cánh phải>` và `## **<emoji> Check legit tại <kênh vouch>**`. Bot không thấy emoji thì dùng 🔴 / 🟢.
 
 ## 15/12 · Thay emoji thường bằng emoji custom
 - Embed thông tin tài khoản (bot gửi cho khách): tiêu đề 2 cánh xanh, Username, Rank, Capes, Primary Email, Recovery Code, Security Email, Password, Secret Key, dòng legit và ô Đơn giá dùng emoji custom.
