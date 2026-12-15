@@ -1329,7 +1329,7 @@ async function handleInteractionInner(interaction) {
 
             if (customId === 'btn_refresh_leaderboard') {
                 if (!profile.has('bxh')) return await featureOff(interaction);
-                await interaction.update(await buildLeaderboardPayload(interaction.guild));
+                await interaction.update(await buildLeaderboardPayload(interaction.guild, interaction.message));
                 return;
             }
 

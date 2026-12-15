@@ -1,12 +1,21 @@
+const path = require('path');
 const {
     SlashCommandBuilder,
     EmbedBuilder,
+    AttachmentBuilder,
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle
 } = require('discord.js');
 const db = require('../utils/db');
 const { formatVND } = require('../utils/money');
+
+// GIF banner ở cuối embed. Chỉ đính kèm khi tin nhắn chưa có (lần đăng đầu, hoặc bảng cũ đăng trước khi có banner);
+// các lần sửa sau giữ nguyên tệp đã đính kèm nên không tải lại 1,8 MB mỗi giờ.
+const BANNER_NAME = 'bxh-banner.gif';
+const BANNER_FILE = path.join(__dirname, '..', 'assets', BANNER_NAME);
+const hasBanner = (message) => !!message?.attachments?.some?.(a => a.name === BANNER_NAME);
+const bannerFiles = (message) => (hasBanner(message) ? [] : [new AttachmentBuilder(BANNER_FILE, { name: BANNER_NAME })]);
 
 const refreshRow = () => new ActionRowBuilder().addComponents(
     new ButtonBuilder()
@@ -17,7 +26,8 @@ const refreshRow = () => new ActionRowBuilder().addComponents(
 );
 
 // Dựng Embed + nút cho bảng xếp hạng (đọc từ MongoDB)
-async function buildLeaderboardPayload(guild) {
+// existing: tin nhắn bảng đang có (khi sửa / làm mới); bỏ trống khi đăng bảng mới
+async function buildLeaderboardPayload(guild, existing = null) {
     const top = await db.getTopCustomers(10);
 
     if (top.length === 0) {
@@ -26,9 +36,10 @@ async function buildLeaderboardPayload(guild) {
             .setTitle('🏆 TOP KHÁCH HÀNG THÂN THIẾT')
             .setColor('#FFD700')
             .setDescription('📊 Hiện tại chưa có dữ liệu giao dịch nào được ghi nhận!')
+            .setImage(`attachment://${BANNER_NAME}`)
             .setFooter({ text: 'Dữ liệu cập nhật theo thời gian thực' })
             .setTimestamp();
-        return { embeds: [emptyEmbed], components: [refreshRow()] };
+        return { embeds: [emptyEmbed], components: [refreshRow()], files: bannerFiles(existing) };
     }
 
     const medalIcons = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
@@ -45,12 +56,13 @@ async function buildLeaderboardPayload(guild) {
             `Dưới đây là danh sách những khách hàng mua nhiều nhất tại shop:\n\n` +
             lines.join('\n\n')
         )
+        .setImage(`attachment://${BANNER_NAME}`)
         .setFooter({
             text: `Cảm ơn tất cả quý khách đã luôn tin tưởng và ủng hộ ${require('../utils/profile').brand()}! • Bảng tự cập nhật khi có đơn mới và mỗi 1 giờ`
         })
         .setTimestamp();
 
-    return { embeds: [embed], components: [refreshRow()] };
+    return { embeds: [embed], components: [refreshRow()], files: bannerFiles(existing) };
 }
 
 // Tự sửa TẤT CẢ tin nhắn bảng xếp hạng (mỗi server 1 tin: tin mới nhất từ .bxh hoặc /leaderboard) mỗi khi có đơn mới, khi khởi động và mỗi 1 giờ.
@@ -82,7 +94,7 @@ async function refreshLeaderboardMessage(client) {
             if (scoped && guildId !== scoped) continue;
             const message = await channel.messages.fetch(ref.messageId);
             // Mỗi bảng đọc dữ liệu khách của ĐÚNG server chứa nó
-            const payload = await db.withGuild(guildId, () => buildLeaderboardPayload(channel.guild));
+            const payload = await db.withGuild(guildId, () => buildLeaderboardPayload(channel.guild, message));
             await message.edit(payload);
             updated = true;
         } catch (err) {

@@ -1222,6 +1222,15 @@ const msgFor = (channel, authorId, content, member) => {
         assert.equal((await db.getTopCustomers(50)).find(c => c._id === CUST).totalSpent, 200000, 'sai cú pháp không cộng tiền');
         await db.saveSetting('LEADERBOARD_MESSAGE_PFX', null);
     });
+    await test('Embed BXH có GIF banner: đính kèm khi đăng mới, không đính lại khi tin đã có banner', async () => {
+        const { buildLeaderboardPayload } = require(path.join(root, 'commands/leaderboard'));
+        const fresh = await buildLeaderboardPayload(guild);
+        assert.equal(fresh.files.length, 1);
+        assert.equal(fresh.embeds[0].data.image.url, 'attachment://bxh-banner.gif');
+        const withBanner = await buildLeaderboardPayload(guild, { attachments: [{ name: 'bxh-banner.gif' }] });
+        assert.equal(withBanner.files.length, 0);
+        assert.equal((await buildLeaderboardPayload(guild, { attachments: [] })).files.length, 1, 'bảng cũ chưa có banner thì đính thêm');
+    });
     await test('.bxh: nhớ tin mới nhất, chỉ cập nhật tin đó, có nút Làm mới', async () => {
         const { refreshLeaderboardMessage } = require(path.join(root, 'commands/leaderboard'));
         const ch = makeChannel('bxh-latest'); ch.guild = guild;

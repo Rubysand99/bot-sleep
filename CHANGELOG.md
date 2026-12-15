@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Sửa embed stock MFA LISTING theo mẫu mới
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Embed bảng xếp hạng có GIF banner
+- Embed BXH (`.bxh`, `/leaderboard`) hiện GIF `assets/bxh-banner.gif` ở cuối embed. Bảng đăng mới tự đính kèm GIF; bảng cũ chưa có thì được thêm GIF ở lần tự cập nhật kế tiếp hoặc khi bấm Làm mới. Các lần sau không tải lại GIF.
+
+## 15/12 · Sửa embed stock MFA LISTING theo mẫu mới
 - Tiêu đề có 2 emoji khác nhau hai bên (cánh xanh trái / phải), thêm vị trí emoji `listing_r` cho bên phải.
 - Dòng Username / Price / Capes / Seller dùng emoji mới (Name, fr_cardpepe1, capes, cart), bỏ in đậm; giá hiện dạng `140k` thay vì `140,000 VND`.
 - Khối Note đổi sang emoji mới: Note, setting (Cách đổi thông tin), 44503lockkey (Nếu có 2fa), warn_noti (Lưu ý).
