@@ -1459,7 +1459,8 @@ const msgFor = (channel, authorId, content, member) => {
         assert.ok(/ MFA LISTING<a:vrn_canhxanhphai:1548729315808649237>$/.test(lines[0]) && lines[0].startsWith('<a:vrn_canhxanhtrai:1548729242622103642> '));
         assert.strictEqual(lines[1], '<:Name:1582232179574968501> Username:xax3026');
         assert.strictEqual(lines[2], '<a:fr_cardpepe1:1582230747845234878> Price:160k');
-        assert.strictEqual(lines[3], '<a:capes:1582018669557583932> Capes:Pan, Common');
+        assert.strictEqual(lines[3], '<a:capes:1582233235251925313> Capes:Pan, Common');
+        assert.strictEqual(buildStockDescription({ guild: g, username: 'a', price: 140000, capes: '<:1445464521727672432:1508099799319187466> <:624812commoncape:1507997563066912910>' }).split('\n')[3], '<a:capes:1582233235251925313> Capes:<:1445464521727672432:1508099799319187466> <:624812commoncape:1507997563066912910>');
         assert.strictEqual(lines[4], `<a:cart:1582231995788959754> Seller: <@${SELLER}>`);
         const r = lines.findIndex(l => /^--- .* Rank ---$/.test(l));
         assert.ok(r > 0 && lines[r + 1] === 'NON', 'rank trống ghi NON');

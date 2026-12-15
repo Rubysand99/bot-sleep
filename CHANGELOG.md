@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Embed bảng xếp hạng có GIF banner
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Đổi emoji dòng Capes trên embed stock
+- Dòng Capes dùng emoji `capes` mới; nhiều cape hiện cạnh nhau cách nhau 1 khoảng trắng: `Capes:<cape1> <cape2>`.
+
+## 15/12 · Embed bảng xếp hạng có GIF banner
 - Embed BXH (`.bxh`, `/leaderboard`) hiện GIF `assets/bxh-banner.gif` ở cuối embed. Bảng đăng mới tự đính kèm GIF; bảng cũ chưa có thì được thêm GIF ở lần tự cập nhật kế tiếp hoặc khi bấm Làm mới. Các lần sau không tải lại GIF.
 
 ## 15/12 · Sửa embed stock MFA LISTING theo mẫu mới
