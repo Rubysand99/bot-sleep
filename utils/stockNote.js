@@ -6,7 +6,7 @@
 //  Khác:  BILL_NOTE (dòng ghi chú chung), BILL_FOOTER (dòng nhỏ cuối Note, mặc định không có)
 const { cfg } = require('./runtime');
 const emojis = require('./emojis');
-const { parseAmount } = require('./money');
+const { parseAmount, formatPriceDisplay } = require('./money');
 
 const fromEnvTrim = (name) => { const v = process.env[name]; return v && v.trim() ? v.trim() : ''; };
 
@@ -45,22 +45,22 @@ function buildStockNote({ guild }) {
     return [`--- ${E.note} Note ---`, ...lines, ...(footer ? [`-# ${footer}`] : [])].join('\n');
 }
 
-// 160000 -> "160,000 VND"
-const formatListingPrice = (raw) => `${parseAmount(raw).toLocaleString('en-US')} VND`;
+// 160000 -> "160k", 1200000 -> "1.2M"
+const formatListingPrice = (raw) => formatPriceDisplay(parseAmount(raw));
 const orNon = (v) => (String(v ?? '').trim() || 'NON');
 
 // Toàn bộ nội dung embed card stock theo mẫu "MFA LISTING":
-//   tiêu đề, Username / Price / Capes, Seller, khối Rank, rồi khối Note (nếu có kênh)
+//   tiêu đề (emoji trái / phải khác nhau), Username / Price (160k) / Capes, Seller, khối Rank, rồi khối Note (nếu có kênh)
 function buildStockDescription({ guild, username, price, capes, rank, sellerId }) {
     const gid = guild?.id || null;
     const e = (k) => emojis.text(k, gid);
     const lines = [
-        `${e('listing')} **MFA LISTING** ${e('listing')}`,
-        `${e('username')} **Username:** ${orNon(username)}`,
-        `${e('price')} **Price:** ${formatListingPrice(price)}`,
-        `${e('cape')} **Capes:** ${orNon(capes)}`
+        `${e('listing')} MFA LISTING${e('listing_r')}`,
+        `${e('username')} Username:${orNon(username)}`,
+        `${e('price')} Price:${formatListingPrice(price)}`,
+        `${e('cape')} Capes:${orNon(capes)}`
     ];
-    if (sellerId) lines.push(`${e('info')} **Seller:** <@${sellerId}>`);
+    if (sellerId) lines.push(`${e('info')} Seller: <@${sellerId}>`);
     lines.push('', `--- ${e('rank')} Rank ---`, orNon(rank));
     const note = buildStockNote({ guild });
     if (note) lines.push('', note);

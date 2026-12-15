@@ -1,6 +1,10 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 10/12 · Nhân vật trong mọi ảnh GIF chuyển động theo mẫu mới
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Sửa embed stock MFA LISTING theo mẫu mới
+- Tiêu đề có 2 emoji khác nhau hai bên (cánh xanh trái / phải), thêm vị trí emoji `listing_r` cho bên phải.
+- Dòng Username / Price / Capes / Seller dùng emoji mới (Name, fr_cardpepe1, capes, cart), bỏ in đậm; giá hiện dạng `140k` thay vì `140,000 VND`.
+
+## 10/12 · Nhân vật trong mọi ảnh GIF chuyển động theo mẫu mới
 - Nhân vật trong ảnh stock (Zin Yeah Store và mẫu Drew) và ảnh QR payOS giờ chuyển động giống nhau: quay sang trái gần ngang rồi từ từ về, hơi nghiêng sang phải, lặp lại mỗi ~2 giây; nhấp nhô nhẹ 4 nhịp mỗi vòng, 2 tay hơi mở ra ngoài.
 - Dưới chân là bệ tròn mờ viền xanh nhạt (thay vòng sáng nhấp nháy và đốm sáng bay).
 

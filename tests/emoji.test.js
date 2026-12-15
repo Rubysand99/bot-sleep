@@ -90,7 +90,7 @@ t('resolveInput: từ chối emoji bot không thấy, tên không tồn tại, v
 });
 t('mọi vị trí emoji đang dùng đều có tên, nhãn và giá trị hợp lệ', () => {
     const m = load();
-    assert.deepStrictEqual(m.SLOTS.map(s => s.key), ['online', 'offline', 'info', 'listing', 'username', 'price', 'cape', 'rank', 'note', 'settings', 'key', 'warning', 'restock', 'restock_kenh', 'legit1', 'legit2', 'legit3', 'legit4', 'legit5']);
+    assert.deepStrictEqual(m.SLOTS.map(s => s.key), ['online', 'offline', 'info', 'listing', 'listing_r', 'username', 'price', 'cape', 'rank', 'note', 'settings', 'key', 'warning', 'restock', 'restock_kenh', 'legit1', 'legit2', 'legit3', 'legit4', 'legit5']);
     for (const s of m.activeSlots()) {
         assert.ok(s.label);
         assert.strictEqual(m.parseEmoji(m.effective(s.key, 'G1').value) !== null, true, s.key);
@@ -109,12 +109,13 @@ t('Zin Yeah Store (cartone): đúng 5 emoji legit theo thứ tự; drew giữ 3'
     }
     process.env.BOT_PROFILE = 'drew';
     assert.strictEqual(m.legitConfigured('G1').length, 3);
-    assert.strictEqual(m.activeSlots().length, 17);
+    assert.strictEqual(m.activeSlots().length, 18);
     process.env.BOT_PROFILE = 'full';
 });
 t('embed MFA LISTING: emoji custom mặc định; bot không thấy thì dùng emoji thường', () => {
     const m = load();
-    assert.strictEqual(m.text('listing', 'G1'), '<a:set:1515523893257961663>');
+    assert.strictEqual(m.text('listing', 'G1'), '<a:vrn_canhxanhtrai:1548729242622103642>');
+    assert.strictEqual(m.text('listing_r', 'G1'), '<a:vrn_canhxanhphai:1548729315808649237>');
     assert.strictEqual(m.text('note', 'G1'), '<a:Note:1518023890180378654>');
     m.setEmojiChecker(() => false);
     assert.strictEqual(m.text('listing', 'G1'), '✨');

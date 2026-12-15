@@ -1447,16 +1447,16 @@ const msgFor = (channel, authorId, content, member) => {
         const g = { id: 'GN', channels: { cache: new Map([['1574313882846101524', {}]]) } };
         const d = buildStockDescription({ guild: g, username: 'xax3026', price: 160000, capes: 'Pan, Common', rank: '', sellerId: SELLER });
         const lines = d.split('\n');
-        assert.ok(/MFA LISTING/.test(lines[0]));
-        assert.ok(lines[1].endsWith('**Username:** xax3026'));
-        assert.ok(lines[2].endsWith('**Price:** 160,000 VND'));
-        assert.ok(lines[3].endsWith('**Capes:** Pan, Common'));
-        assert.ok(lines[4].endsWith(`**Seller:** <@${SELLER}>`));
+        assert.ok(/ MFA LISTING<a:vrn_canhxanhphai:1548729315808649237>$/.test(lines[0]) && lines[0].startsWith('<a:vrn_canhxanhtrai:1548729242622103642> '));
+        assert.strictEqual(lines[1], '<:Name:1582232179574968501> Username:xax3026');
+        assert.strictEqual(lines[2], '<a:fr_cardpepe1:1582230747845234878> Price:160k');
+        assert.strictEqual(lines[3], '<a:capes:1582018669557583932> Capes:Pan, Common');
+        assert.strictEqual(lines[4], `<a:cart:1582231995788959754> Seller: <@${SELLER}>`);
         const r = lines.findIndex(l => /^--- .* Rank ---$/.test(l));
         assert.ok(r > 0 && lines[r + 1] === 'NON', 'rank trống ghi NON');
         assert.ok(/--- .* Note ---/.test(d) && d.includes('**Lưu ý:** <#1574313882846101524>'));
-        assert.ok(buildStockDescription({ guild: g, username: '', price: '1.2M', capes: '' }).includes('**Capes:** NON'));
-        assert.ok(buildStockDescription({ guild: g, username: 'a', price: '1.2M' }).includes('**Price:** 1,200,000 VND'));
+        assert.ok(buildStockDescription({ guild: g, username: '', price: '1.2M', capes: '' }).includes('Capes:NON'));
+        assert.ok(buildStockDescription({ guild: g, username: 'a', price: '1.2M' }).includes('Price:1.2M'));
     });
     await test('/config: đặt / xóa kênh ghi đè biến môi trường, chỉ Owner; legit_count đổi tên kênh', async () => {
         const NEW_BILL = '666666666666666666';

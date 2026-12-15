@@ -20,7 +20,8 @@ const SLOTS = [
     { key: 'offline', label: 'Dòng "Acc đã được bán"',            kind: 'text',     fallback: '🔴',  def: () => C.EMOJI_OFFLINE },
     { key: 'info',    label: 'Dòng "Seller" trên card',           kind: 'text',     fallback: 'ℹ️', def: () => C.EMOJI_INFO },
     // Embed stock dạng "MFA LISTING" (đặt riêng bằng /emoji set, emoji custom bot không thấy thì dùng emoji thường)
-    { key: 'listing',  label: 'Tiêu đề "MFA LISTING" (2 bên)',   kind: 'text', fallback: '✨', def: () => C.EMOJI_LISTING },
+    { key: 'listing',  label: 'Tiêu đề "MFA LISTING" (bên trái)', kind: 'text', fallback: '✨', def: () => C.EMOJI_LISTING },
+    { key: 'listing_r', label: 'Tiêu đề "MFA LISTING" (bên phải)', kind: 'text', fallback: '✨', def: () => C.EMOJI_LISTING_R },
     { key: 'username', label: 'Dòng "Username" trên card',       kind: 'text', fallback: '🏷️', def: () => C.EMOJI_USERNAME },
     { key: 'price',    label: 'Dòng "Price" trên card',          kind: 'text', fallback: '💰', def: () => C.EMOJI_PRICE },
     { key: 'cape',     label: 'Dòng "Capes" trên card',          kind: 'text', fallback: '🧥', def: () => C.EMOJI_CAPE },
