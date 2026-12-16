@@ -112,3 +112,13 @@ t('card Drew: giá rút gọn đúng (165K, 1.65M) và chỉ bot Drew dùng mẫ
 
 console.log(`\n${pass}/${pass + fail} kiểm thử chế độ bot đạt${fail ? `, ${fail} LỖI` : ''}`);
 process.exit(fail ? 1 : 0);
+
+(() => {
+    const profile = require('../utils/profile');
+    process.env.OWNER_ONLY_GUILD_IDS = '444444444444444444, 555555555555555555';
+    assert.ok(profile.ownerOnlyGuild('444444444444444444') && profile.ownerOnlyGuild('555555555555555555'));
+    assert.ok(!profile.ownerOnlyGuild('111111111111111111'));
+    delete process.env.OWNER_ONLY_GUILD_IDS;
+    assert.ok(!profile.ownerOnlyGuild('444444444444444444'), 'để trống = không server nào bị giới hạn');
+    console.log('  ✅ OWNER_ONLY_GUILD_IDS: chỉ server được liệt kê bị giới hạn Owner gốc');
+})();

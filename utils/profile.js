@@ -62,4 +62,10 @@ function guildAllowed(guildId) {
     return !list.length || list.includes(String(guildId));
 }
 
-module.exports = { FEATURES, COMMAND_FEATURE, current, has, commandEnabled, brand, defaultLegitCount, ticketPingRole, allowedGuilds, guildAllowed, resolveName };
+// Server chỉ Owner gốc (OWNER_ID) dùng được (OWNER_ONLY_GUILD_IDS = "id1,id2"): mọi người khác bấm nút / gõ lệnh / nhắn tin đều bị bỏ qua.
+function ownerOnlyGuild(guildId) {
+    const list = String(process.env.OWNER_ONLY_GUILD_IDS || '').split(/[\s,]+/).filter(x => /^\d{17,20}$/.test(x));
+    return list.includes(String(guildId));
+}
+
+module.exports = { ownerOnlyGuild, FEATURES, COMMAND_FEATURE, current, has, commandEnabled, brand, defaultLegitCount, ticketPingRole, allowedGuilds, guildAllowed, resolveName };

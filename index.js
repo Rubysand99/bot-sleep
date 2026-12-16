@@ -25,7 +25,7 @@ const cardGif = require('./utils/cardGif');
 const { parsePrice: cardRendererParsePrice } = require('./utils/cardRenderer');
 const { parseAmount, formatVND } = require('./utils/money');
 const { parseAccountForm, maskEmail } = require('./utils/accountForm');
-const { isValidSnowflake, isOwnerId, checkStaffOrOwner } = require('./utils/permissions');
+const { isValidSnowflake, isPrimaryOwner, isOwnerId, checkStaffOrOwner } = require('./utils/permissions');
 const { generateTransferMemo, buildVietQRUrl, prepareQrImage } = require('./utils/vietqr');
 const { buildCardRow } = require('./utils/cardButtons');
 const emojis = require('./utils/emojis');
@@ -1230,6 +1230,11 @@ async function featureOff(interaction) {
 async function handleInteractionInner(interaction) {
     try {
         if (interaction.guildId && !profile.guildAllowed(interaction.guildId)) return;   // ALLOWED_GUILD_IDS: bỏ qua server lạ
+        // OWNER_ONLY_GUILD_IDS: server chỉ Owner gốc dùng được, người khác bị từ chối
+        if (interaction.guildId && profile.ownerOnlyGuild(interaction.guildId) && !isPrimaryOwner(interaction.user?.id)) {
+            if (interaction.isAutocomplete?.()) return await interaction.respond([]).catch(() => null);
+            return await interaction.reply({ content: '❌ Bot ở server này chỉ dành riêng cho Owner.', flags: EPHEMERAL }).catch(() => null);
+        }
         // Gợi ý khi gõ ô nhập (autocomplete): chỉ Staff / Owner, lỗi thì bỏ qua
         if (interaction.isAutocomplete?.()) {
             try {
@@ -1714,6 +1719,7 @@ async function handleMessage(message) {
     const guildId = message.guildId || message.guild?.id;
     if (!guildId || message.author?.bot) return;
     if (!profile.guildAllowed(guildId)) return;   // ALLOWED_GUILD_IDS: bỏ qua server lạ
+    if (profile.ownerOnlyGuild(guildId) && !isPrimaryOwner(message.author?.id)) return;   // OWNER_ONLY_GUILD_IDS
     return db.withGuild(guildId, () => handleMessageInner(message));
 }
 
