@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 15/12 · Tin "Acc đã được bán" có 2 cánh
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 16/12 · Dòng MFA LISTING to hơn
+- Tiêu đề `MFA LISTING` của embed stock (và `/editaccount` vẽ lại card) thành chữ cỡ tiêu đề lớn (`##`).
+
+## 15/12 · Tin "Acc đã được bán" có 2 cánh
 - Tin báo bán gồm 2 dòng chữ to: `# <cánh trái> **Acc đã được bán**<cánh phải>` và `## **<emoji> Check legit tại <kênh vouch>**`. Bot không thấy emoji thì dùng 🔴 / 🟢.
 
 ## 15/12 · Thay emoji thường bằng emoji custom
