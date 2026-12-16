@@ -2,14 +2,21 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const emojis = require('./emojis');
 
 // Emoji custom trên NÚT chỉ hợp lệ khi bot đang ở server chứa emoji đó (và emoji chưa bị xóa); nếu không Discord từ chối
-// cả tin nhắn (lỗi 50035 COMPONENT_INVALID_EMOJI). Emoji lấy theo cấu hình của server (/emoji set), hỏng thì mới dùng emoji thường.
-const buttonEmoji = (guildId) => emojis.effective('online', guildId).value;
+// cả tin nhắn (lỗi 50035 COMPONENT_INVALID_EMOJI). Emoji cố định trong code, bot không thấy thì dùng emoji thường (emojis.fx).
+const E = {
+    buy: ['<a:fr_cardpepe1:1582230747845234878>', '🛒'],
+    ready: ['<a:1420362408937132113:1564401878995832934>', '🟢'],
+    loading: ['<a:loading:1582655317307555840>', '⏳'],
+    sold: ['<a:chiuboal:1582656062488584202>', '🔒']
+};
+const em = (k) => emojis.fx(...E[k]);
+const buttonEmoji = () => em('buy');
 
-// Hàng nút dưới card bán: available (BUY), pending (đang giao dịch), sold (đã bán)
-function buildCardRow(state, username, guildId = null) {
+// Hàng nút dưới card bán: available (Mua Account / Sẵn sàng giao dịch), pending (đang giao dịch), sold (đã bán)
+function buildCardRow(state, username) {
     const lower = String(username).toLowerCase();
-    // Nút thứ 2 (bấm vào vẫn hiện hướng dẫn cách mua): nhãn theo trạng thái acc, "Đang bán" hoặc "Đã bán"
-    const guide = (emoji, label = '      Đang bán      ') => new ButtonBuilder()
+    // Nút thứ 2 (bấm vào vẫn hiện hướng dẫn cách mua): nhãn theo trạng thái acc
+    const guide = (emoji, label) => new ButtonBuilder()
         .setCustomId('guide_how_to_buy')
         .setLabel(label)
         .setEmoji(emoji)
@@ -20,10 +27,10 @@ function buildCardRow(state, username, guildId = null) {
             new ButtonBuilder()
                 .setCustomId(`pending_acc_${lower}`)
                 .setLabel('    Đang Giao Dịch    ')
-                .setEmoji('⏳')
+                .setEmoji(em('loading'))
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(true),
-            guide('ℹ️')
+            guide(em('loading'), '      Đang bán      ')
         );
     }
     if (state === 'locked') {
@@ -42,20 +49,19 @@ function buildCardRow(state, username, guildId = null) {
             new ButtonBuilder()
                 .setCustomId(`sold_acc_${lower}`)
                 .setLabel('         SOLD         ')
-                .setEmoji('🔒')
+                .setEmoji(em('sold'))
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(true),
-            guide('ℹ️', '      Đã bán      ')
+            guide(em('sold'), '      Đã bán      ')
         );
     }
-    const emoji = buttonEmoji(guildId);
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`buy_acc_${lower}`)
-            .setLabel('         BUY         ')
-            .setEmoji(emoji)
+            .setLabel('     Mua Account     ')
+            .setEmoji(em('buy'))
             .setStyle(ButtonStyle.Success),
-        guide(emoji)
+        guide(em('ready'), '  Sẵn sàng giao dịch  ')
     );
 }
 

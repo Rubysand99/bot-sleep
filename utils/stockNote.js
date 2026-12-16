@@ -56,7 +56,7 @@ function buildStockDescription({ guild, username, price, capes, rank, sellerId }
     const e = (k) => emojis.text(k, gid);
     const lines = [
         `## ${e('listing')} MFA LISTING${e('listing_r')}`,
-        `${e('username')} Username:${orNon(username)}`,
+        `${e('username')} Username:\`${orNon(username)}\``,
         `${e('price')} Price:${formatListingPrice(price)}`,
         `${e('cape')} Capes:${orNon(capes)}`
     ];

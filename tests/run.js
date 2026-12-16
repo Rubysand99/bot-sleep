@@ -1459,7 +1459,7 @@ const msgFor = (channel, authorId, content, member) => {
         const d = buildStockDescription({ guild: g, username: 'xax3026', price: 160000, capes: 'Pan, Common', rank: '', sellerId: SELLER });
         const lines = d.split('\n');
         assert.ok(/ MFA LISTING<a:vrn_canhxanhphai:1582233334451535882>$/.test(lines[0]) && lines[0].startsWith('## <a:vrn_canhxanhtrai:1582233436691898560> '));
-        assert.strictEqual(lines[1], '<:Name:1582232179574968501> Username:xax3026');
+        assert.strictEqual(lines[1], '<:Name:1582232179574968501> Username:`xax3026`');
         assert.strictEqual(lines[2], '<a:fr_cardpepe1:1582230747845234878> Price:160k');
         assert.strictEqual(lines[3], '<a:capes:1582233235251925313> Capes:Pan, Common');
         assert.strictEqual(buildStockDescription({ guild: g, username: 'a', price: 140000, capes: '<:1445464521727672432:1508099799319187466> <:624812commoncape:1507997563066912910>' }).split('\n')[3], '<a:capes:1582233235251925313> Capes:<:1445464521727672432:1508099799319187466> <:624812commoncape:1507997563066912910>');

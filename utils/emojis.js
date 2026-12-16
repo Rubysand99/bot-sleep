@@ -16,7 +16,7 @@ const legitSlot = (i) => ({
 
 // key = tên vị trí dùng trong /emoji; fallback = emoji thường dùng khi emoji custom hỏng (reaction legit không có)
 const SLOTS = [
-    { key: 'online',  label: 'Nút BUY / Cách mua (acc còn hàng)', kind: 'button',   fallback: '🟢',  def: () => C.EMOJI_ONLINE },
+    { key: 'online',  label: '(Không còn dùng: nút card nay có emoji cố định)', kind: 'button',   fallback: '🟢',  def: () => C.EMOJI_ONLINE },
     { key: 'offline', label: 'Dòng "Acc đã được bán"',            kind: 'text',     fallback: '🔴',  def: () => C.EMOJI_OFFLINE },
     { key: 'info',    label: 'Dòng "Seller" trên card',           kind: 'text',     fallback: 'ℹ️', def: () => C.EMOJI_INFO },
     // Embed stock dạng "MFA LISTING" (đặt riêng bằng /emoji set, emoji custom bot không thấy thì dùng emoji thường)

@@ -1,6 +1,10 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 16/12 · Dòng MFA LISTING to hơn
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 16/12 · Nút card và dòng Username
+- Nút card còn hàng: `Mua Account` (emoji fr_cardpepe1) và `Sẵn sàng giao dịch` (emoji xanh động). Đang giao dịch: cả 2 nút emoji loading. Đã bán: cả 2 nút emoji chiuboal. Emoji cố định trong code, bot không thấy thì dùng emoji thường (🛒 / 🟢 / ⏳ / 🔒).
+- Embed stock: Username bọc dấu ` để bấm vào là sao chép được.
+
+## 16/12 · Dòng MFA LISTING to hơn
 - Tiêu đề `MFA LISTING` của embed stock (và `/editaccount` vẽ lại card) thành chữ cỡ tiêu đề lớn (`##`).
 
 ## 15/12 · Tin "Acc đã được bán" có 2 cánh
