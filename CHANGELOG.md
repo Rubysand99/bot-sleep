@@ -1,6 +1,11 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 16/12 · Server chỉ Owner dùng được (OWNER_ONLY_GUILD_IDS)
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 17/12 · Giảm lỗi "Ứng dụng không phản hồi"
+- Nút BUY, Confirm, Gửi lại, Làm mới bảng xếp hạng, `/done`, `/editaccount`, `/add_acc`: báo Discord "đang xử lý" trước rồi mới đọc / ghi dữ liệu.
+- Vẽ ảnh GIF stock nhường CPU giữa các bước, bot không còn đơ dài khi đang vẽ.
+- Log thêm cảnh báo `[INTERACTION]` (trả lời quá hạn / bị trả lời trùng) và `[LAG]` (bot bị đơ từ 1 giây trở lên).
+
+## 16/12 · Server chỉ Owner dùng được (OWNER_ONLY_GUILD_IDS)
 - Thêm biến `OWNER_ONLY_GUILD_IDS`: ở các server này chỉ Owner gốc (`OWNER_ID`) dùng được bot; mọi người khác bấm nút / gõ lệnh nhận thông báo từ chối, nhắn tin thì bị bỏ qua.
 
 ## 16/12 · Nút card và dòng Username

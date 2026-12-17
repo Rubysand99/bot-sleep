@@ -501,27 +501,26 @@ async function handleBuyInner(interaction) {
     const username = interaction.customId.replace('buy_acc_', '').toLowerCase();
     const ownerId = process.env.OWNER_ID;
 
+    // Báo Discord ngay (hạn 3 giây), đọc database sau
+    await interaction.deferReply({ flags: EPHEMERAL });
+
     const existing = await db.getAccount(username);
     if (!existing) {
-        return await interaction.reply({
-            content: '❌ Không tìm thấy thông tin tài khoản này trong hệ thống!',
-            flags: EPHEMERAL
+        return await interaction.editReply({
+            content: '❌ Không tìm thấy thông tin tài khoản này trong hệ thống!'
         });
     }
     if (existing.status === 'SOLD') {
-        return await interaction.reply({ content: '❌ Tài khoản này đã được bán!', flags: EPHEMERAL });
+        return await interaction.editReply({ content: '❌ Tài khoản này đã được bán!' });
     }
     if (existing.status === 'LOCKED') {
-        return await interaction.reply({ content: '🔐 Tài khoản này đang tạm khóa, chưa mua được!', flags: EPHEMERAL });
+        return await interaction.editReply({ content: '🔐 Tài khoản này đang tạm khóa, chưa mua được!' });
     }
     if (existing.status === 'PROCESSING') {
-        return await interaction.reply({
-            content: '⏳ Tài khoản này hiện đang có người mở đơn giao dịch!',
-            flags: EPHEMERAL
+        return await interaction.editReply({
+            content: '⏳ Tài khoản này hiện đang có người mở đơn giao dịch!'
         });
     }
-
-    await interaction.deferReply({ flags: EPHEMERAL });
 
     // Chống khóa kho: mỗi khách chỉ được mở tối đa N đơn chưa xác nhận cùng lúc (Staff/Owner không bị giới hạn)
     if (!checkStaffOrOwner(interaction.member)) {
@@ -835,14 +834,6 @@ function fromEnvTrim(name) { const v = process.env[name]; return v && v.trim() ?
 // INTERACTION: NÚT CONFIRM (chỉ chạy được đúng 1 lần cho mỗi đơn)
 // ==========================================
 async function handleConfirm(interaction) {
-    const ticket = await db.getTicket(interaction.channelId);
-    if (!ticket) {
-        return await interaction.reply({
-            content: '❌ Không tìm thấy dữ liệu của đơn này (ticket đã bị xóa khỏi hệ thống). Hãy ghi doanh thu bằng `/done` và dùng `sold` thủ công.',
-            flags: EPHEMERAL
-        });
-    }
-
     // Chỉ đúng 1 người (CONFIRM_USER_ID) được xác nhận đơn bằng tay. Bot tự xác nhận khi payOS đã nhận đủ tiền (autoConfirm).
     if (!interaction.autoConfirm && String(interaction.user?.id) !== C.CONFIRM_USER_ID) {
         return await interaction.reply({
@@ -852,6 +843,13 @@ async function handleConfirm(interaction) {
     }
 
     await interaction.deferReply();
+
+    const ticket = await db.getTicket(interaction.channelId);
+    if (!ticket) {
+        return await interaction.editReply({
+            content: '❌ Không tìm thấy dữ liệu của đơn này (ticket đã bị xóa khỏi hệ thống). Hãy ghi doanh thu bằng `/done` và dùng `sold` thủ công.'
+        });
+    }
 
     // Khóa nguyên tử: bấm lần 2 (hoặc 2 người bấm cùng lúc) sẽ không làm gì cả.
     // Khóa xong ticket ở trạng thái delivery='pending' nên nếu có lỗi giữa chừng vẫn gửi lại / khôi phục được.
@@ -1101,16 +1099,16 @@ async function resendCredentials({ channel, guild, ticket }) {
 }
 
 async function handleResend(interaction) {
+    await interaction.deferReply({ flags: EPHEMERAL });
     const ticket = await db.getTicket(interaction.channelId);
     const isSeller = ticket && interaction.user.id === ticket.sellerId;
     if (!checkStaffOrOwner(interaction.member) && !isSeller) {
-        return await interaction.reply({ content: '❌ Bạn không có quyền thực hiện thao tác này!', flags: EPHEMERAL });
+        return await interaction.editReply({ content: '❌ Bạn không có quyền thực hiện thao tác này!' });
     }
     if (!ticket || !ticket.confirmed || ticket.delivery !== 'pending') {
-        return await interaction.reply({ content: 'ℹ️ Không còn thông tin nào cần gửi lại cho đơn này.', flags: EPHEMERAL });
+        return await interaction.editReply({ content: 'ℹ️ Không còn thông tin nào cần gửi lại cho đơn này.' });
     }
 
-    await interaction.deferReply({ flags: EPHEMERAL });
     let result;
     try {
         result = await resendCredentials({ channel: interaction.channel, guild: interaction.guild, ticket });
@@ -1287,6 +1285,8 @@ async function handleInteractionInner(interaction) {
                     });
                 }
 
+                await interaction.deferReply();
+
                 // Acc đang bán đã có người bán (chọn ở /stock acc hoặc người /dang_anh) thì giữ nguyên, người nạp thông tin không thay thế
                 const current = await db.getAccount(parsed.username);
                 const keptSellerId = current && current.status !== 'SOLD' ? current.sellerId : null;
@@ -1299,13 +1299,13 @@ async function handleInteractionInner(interaction) {
                     status: current?.status === 'LOCKED' ? 'LOCKED' : 'AVAILABLE'
                 }, parsed.credentials);
                 if (!saved) {
-                    return await interaction.reply({
+                    return await interaction.editReply({
                         content: '⏳ Tài khoản này đang có đơn giao dịch, không thể nạp lại thông tin lúc này!',
                         allowedMentions: { parse: [] }
                     });
                 }
 
-                await interaction.reply({
+                await interaction.editReply({
                     content: `✅ **Đã thêm tài khoản vào kho thành công!**\n` +
                              `👤 **Username:** \`${parsed.username}\`\n` +
                              `🧑‍💼 **Người bán:** <@${keptSellerId || interaction.user.id}>\n` +
@@ -1337,7 +1337,8 @@ async function handleInteractionInner(interaction) {
 
             if (customId === 'btn_refresh_leaderboard') {
                 if (!profile.has('bxh')) return await featureOff(interaction);
-                await interaction.update(await buildLeaderboardPayload(interaction.guild, interaction.message));
+                await interaction.deferUpdate();
+                await interaction.editReply(await buildLeaderboardPayload(interaction.guild, interaction.message));
                 return;
             }
 
@@ -1374,7 +1375,13 @@ async function handleInteractionInner(interaction) {
             if (customId.startsWith('ticket_close_')) return await handleClose(interaction);
         }
     } catch (error) {
-        if (error.code === 10062 || error.code === 40060) return;
+        // 10062: trả lời quá hạn 3 giây (người dùng thấy "Ứng dụng không phản hồi"). 40060: đã có nơi khác trả lời (bot chạy 2 bản?)
+        if (error.code === 10062 || error.code === 40060) {
+            log.warn('INTERACTION', error.code === 10062 ? 'Trả lời Discord quá hạn' : 'Thao tác đã được trả lời trước (kiểm tra bot có chạy 2 bản không)', {
+                thaoTac: interaction.commandName || interaction.customId, sauMs: interaction.createdTimestamp ? Date.now() - interaction.createdTimestamp : undefined, wsPing: client.ws?.ping
+            });
+            return;
+        }
         console.error('[LỖI INTERACTION]:', error);
         // Luôn báo lại cho người dùng thay vì để họ thấy "ứng dụng không phản hồi"
         try {
@@ -2085,7 +2092,18 @@ client.on(Events.ChannelDelete || 'channelDelete', async channel => {
     }
 });
 
+// Ghi log khi bot bị đơ (CPU bận / máy chủ quá tải): đơ lâu thì Discord báo "Ứng dụng không phản hồi"
+function watchEventLoop(stepMs = 500, warnMs = 1000) {
+    let last = Date.now();
+    setInterval(() => {
+        const lag = Date.now() - last - stepMs;
+        last = Date.now();
+        if (lag >= warnMs) log.warn('LAG', 'Bot vừa bị đơ', { ms: lag });
+    }, stepMs).unref();
+}
+
 client.once(Events.ClientReady || 'ready', async () => {
+    watchEventLoop();
     // RESTOCK_GIF là link: tải sẵn GIF của /restock và lưu lại (link Discord có hạn), lỗi thì bỏ qua
     require('./utils/restock').loadBanner(client).catch(() => null);
     emojis.setEmojiChecker(id => client.emojis.cache.has(id));   // emoji bot không thấy: nút / chữ dùng emoji thường, reaction legit bỏ qua (xem /emoji check)

@@ -363,7 +363,8 @@ async function encode(bgBuffer, data, W, frameStep) {
     };
 
     // Bảng màu chung cho cả GIF (nhỏ hơn + không nhấp nháy giữa các khung); lấy mẫu vài khung và thêm các màu chủ đạo của chữ
-    const frames = [...gifFrames(bgBuffer)];
+    const frames = [];
+    for (const frame of gifFrames(bgBuffer)) { frames.push(frame); await tick(); }
     const total = frames.length;
     const sampleIdx = new Set(Array.from({ length: Math.min(6, total) }, (_, k) => Math.floor(k * total / Math.min(6, total))));
     const chunks = [];
@@ -372,6 +373,7 @@ async function encode(bgBuffer, data, W, frameStep) {
         const sub = new Uint8Array(Math.ceil(rgba.length / 16) * 4);
         for (let p = 0, q = 0; p < rgba.length; p += 16, q += 4) { sub[q] = rgba[p]; sub[q + 1] = rgba[p + 1]; sub[q + 2] = rgba[p + 2]; sub[q + 3] = 255; }
         chunks.push(sub);
+        await tick();
     }
     const baseColors = drew ? cardDrew.PALETTE_COLORS : BASE_COLORS;
     const swatch = new Uint8Array(baseColors.length * 4 * 1500);

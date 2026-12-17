@@ -18,7 +18,7 @@ const client = { user: { username: 'BOT' }, channels: { fetch: async () => null 
 const base = () => {
     const it = { member, guild, guildId: '1', client, user: { id: OWNER }, replies: [] };
     it.reply = async (x) => { it.replies.push(x); };
-    it.deferReply = async () => {};
+    it.deferReply = async (o) => { it.deferOpts = o; };
     it.editReply = async (x) => { it.replies.push(x); };
     it.showModal = async (m) => { it.modal = m.toJSON(); };
     return it;
@@ -38,7 +38,7 @@ const fieldsOf = (m) => Object.fromEntries(m.components.map(r => [r.components[0
         const it = Object.assign(base(), { options: { getString: () => 'RauzVN' } });
         await cmd.execute(it);
         const r = it.replies[0];
-        assert.ok(r.flags);
+        assert.ok(it.deferOpts && it.deferOpts.flags, 'chỉ mình người dùng thấy');
         const e = r.embeds[0].toJSON();
         assert.strictEqual(e.title, '📝 CHỈNH SỬA TÀI KHOẢN: RauzVN');
         assert.ok(e.description.includes('Nút Tài khoản') && e.description.includes('Nút Minecraft'));

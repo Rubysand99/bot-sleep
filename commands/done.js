@@ -105,6 +105,7 @@ module.exports = {
             });
         }
 
+        await interaction.deferReply();   // ghi doanh thu + cấp role có thể quá 3 giây
         const result = await processDone({
             channelId: interaction.channelId,
             customerId: interaction.options.getUser('customer').id,
@@ -113,9 +114,9 @@ module.exports = {
             user: interaction.user,
             client: interaction.client
         });
-        if (!result.ok) return await interaction.reply({ content: result.msg, allowedMentions: { parse: [] } });
+        if (!result.ok) return await interaction.editReply({ content: result.msg, allowedMentions: { parse: [] } });
 
-        await interaction.reply({ embeds: [result.embed] });
+        await interaction.editReply({ embeds: [result.embed] });
         // Mỗi lần done 1 đơn là bảng xếp hạng được sửa lại ngay
         await refreshLeaderboardMessage(interaction.client).catch(err => console.warn('[LEADERBOARD] Không cập nhật được:', err.message));
     }

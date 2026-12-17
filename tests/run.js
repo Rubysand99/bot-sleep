@@ -1125,6 +1125,7 @@ const msgFor = (channel, authorId, content, member) => {
         const mk = (channelId) => ({
             member: staffMember(), channelId, client, user: { id: SELLER, username: 's', displayAvatarURL: () => null }, replies: [],
             options: { getUser: () => ({ id: '800000000000000050' }), getString: () => '1.500.000đ', getInteger: () => null },
+            async deferReply() {}, async editReply(x) { this.replies.push(x); },
             async reply(x) { this.replies.push(x); }
         });
         const blocked = mk(ticketCh.id); await done.execute(blocked);
@@ -1147,6 +1148,7 @@ const msgFor = (channel, authorId, content, member) => {
         const mk = () => ({
             member: staffMember(), channelId: ticketCh.id, client, user: { id: SELLER, username: 's', displayAvatarURL: () => null }, replies: [],
             options: { getUser: () => ({ id: CUST }), getString: () => '200k', getInteger: () => null },
+            async deferReply() {}, async editReply(x) { this.replies.push(x); },
             async reply(x) { this.replies.push(x); }
         });
         const first = mk(); await done.execute(first);
@@ -1163,7 +1165,7 @@ const msgFor = (channel, authorId, content, member) => {
         const ticketCh = guild.channels.created.at(-1).ch;
         const CUST = '800000000000000052';
         const it = { member: staffMember(), channelId: ticketCh.id, client, user: { id: SELLER, username: 's', displayAvatarURL: () => null }, replies: [],
-            options: { getUser: () => ({ id: CUST }), getString: () => '300k', getInteger: () => null }, async reply(x) { this.replies.push(x); } };
+            options: { getUser: () => ({ id: CUST }), getString: () => '300k', getInteger: () => null }, async deferReply() {}, async editReply(x) { this.replies.push(x); }, async reply(x) { this.replies.push(x); } };
         await done.execute(it);
         assert.equal((await db.getTopCustomers(50)).find(c => c._id === CUST).totalSpent, 300000);
         const before = (await db.getTopCustomers(50)).find(c => c._id === buyer.id)?.totalSpent || 0;
@@ -1183,7 +1185,7 @@ const msgFor = (channel, authorId, content, member) => {
         await db.saveSetting('LEADERBOARD_MESSAGE_SERVER_A', { channelId: A.ch.id, messageId: A.msg.id });
         await db.saveSetting('LEADERBOARD_MESSAGE_SERVER_B', { channelId: B.ch.id, messageId: B.msg.id });
         const it = { member: staffMember(), channelId: '123123123123123124', client, user: { id: SELLER, username: 's', displayAvatarURL: () => null }, replies: [],
-            options: { getUser: () => ({ id: '800000000000000053' }), getString: () => '9.9M', getInteger: () => null }, async reply(x) { this.replies.push(x); } };
+            options: { getUser: () => ({ id: '800000000000000053' }), getString: () => '9.9M', getInteger: () => null }, async deferReply() {}, async editReply(x) { this.replies.push(x); }, async reply(x) { this.replies.push(x); } };
         await done.execute(it);
         assert.equal(A.msg.edits.length, 1); assert.equal(B.msg.edits.length, 1);
         assert.ok(JSON.stringify(A.msg.edits[0]).includes('800000000000000053'), 'bảng có khách vừa done');
@@ -1424,7 +1426,7 @@ const msgFor = (channel, authorId, content, member) => {
         const add = async (name) => index.handleInteraction({
             customId: 'modal_add_acc', user: { id: OWNER }, member: makeMember(OWNER), guild, guildId: guild.id,
             fields: { getTextInputValue: () => `Username: ${name}\nPassword: pw` },
-            isChatInputCommand: () => false, isModalSubmit: () => true, isButton: () => false, async reply() {}
+            isChatInputCommand: () => false, isModalSubmit: () => true, isButton: () => false, async reply() {}, async deferReply() {}, async editReply() {}
         });
         await seedAccount('keepseller');
         await add('keepseller');

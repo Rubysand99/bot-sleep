@@ -163,9 +163,10 @@ module.exports = {
             return await interaction.reply({ content: '❌ Lệnh này chỉ dành cho Staff hoặc Owner!', allowedMentions: { parse: [] } });
         }
         const key = (interaction.options.getString('username') || '').trim();
+        await interaction.deferReply({ flags: EPHEMERAL });
         const { account, error } = await loadEditable(key);
-        if (error) return await interaction.reply({ content: error, flags: EPHEMERAL });
-        return await interaction.reply({ ...buildEditorPayload(account), flags: EPHEMERAL });
+        if (error) return await interaction.editReply({ content: error });
+        return await interaction.editReply(buildEditorPayload(account));
     },
 
     // Bấm nút Tài khoản / Minecraft: mở form điền sẵn
