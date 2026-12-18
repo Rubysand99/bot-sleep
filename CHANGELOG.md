@@ -1,6 +1,10 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 17/12 · Giảm lỗi "Ứng dụng không phản hồi"
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · Bot không còn im lặng
+- Server không nằm trong `ALLOWED_GUILD_IDS`: bấm nút / gõ lệnh nhận thông báo "Bot này chưa được bật ở server này" thay vì "Ứng dụng không phản hồi".
+- Mọi thao tác chưa được xử lý (nút cũ, lệnh không còn...) đều nhận thông báo báo lại, không để im lặng.
+
+## 17/12 · Giảm lỗi "Ứng dụng không phản hồi"
 - Nút BUY, Confirm, Gửi lại, Làm mới bảng xếp hạng, `/done`, `/editaccount`, `/add_acc`: báo Discord "đang xử lý" trước rồi mới đọc / ghi dữ liệu.
 - Vẽ ảnh GIF stock nhường CPU giữa các bước, bot không còn đơ dài khi đang vẽ.
 - Log thêm cảnh báo `[INTERACTION]` (trả lời quá hạn / bị trả lời trùng) và `[LAG]` (bot bị đơ từ 1 giây trở lên).

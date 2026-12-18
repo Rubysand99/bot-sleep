@@ -1226,8 +1226,24 @@ async function featureOff(interaction) {
 }
 
 async function handleInteractionInner(interaction) {
+    await handleInteractionCore(interaction);
+    // Lưới an toàn: thao tác nào chưa được ai trả lời (nút cũ, lệnh không còn...) thì báo lại, không để im lặng
     try {
-        if (interaction.guildId && !profile.guildAllowed(interaction.guildId)) return;   // ALLOWED_GUILD_IDS: bỏ qua server lạ
+        if (!interaction.isAutocomplete?.() && !interaction.replied && !interaction.deferred) {
+            log.warn('INTERACTION', 'Thao tác chưa được xử lý, báo lại cho người dùng', { thaoTac: interaction.commandName || interaction.customId });
+            await interaction.reply({ content: '⚠️ Thao tác này không còn hiệu lực hoặc bot chưa xử lý được. Hãy thử lại, nếu vẫn lỗi hãy báo staff.', flags: EPHEMERAL });
+        }
+    } catch { /* đã được trả lời nơi khác */ }
+}
+
+async function handleInteractionCore(interaction) {
+    try {
+        // ALLOWED_GUILD_IDS: server lạ không được phục vụ, nhưng vẫn trả lời để người dùng không thấy "Ứng dụng không phản hồi"
+        if (interaction.guildId && !profile.guildAllowed(interaction.guildId)) {
+            log.warn('INTERACTION', 'Từ chối: server không nằm trong ALLOWED_GUILD_IDS', { guildId: interaction.guildId, thaoTac: interaction.commandName || interaction.customId });
+            if (interaction.isAutocomplete?.()) return await interaction.respond([]).catch(() => null);
+            return await interaction.reply({ content: '❌ Bot này chưa được bật ở server này. Hãy báo Owner thêm ID server vào `ALLOWED_GUILD_IDS`.', flags: EPHEMERAL }).catch(() => null);
+        }
         // OWNER_ONLY_GUILD_IDS: server chỉ Owner gốc dùng được, người khác bị từ chối
         if (interaction.guildId && profile.ownerOnlyGuild(interaction.guildId) && !isPrimaryOwner(interaction.user?.id)) {
             if (interaction.isAutocomplete?.()) return await interaction.respond([]).catch(() => null);
