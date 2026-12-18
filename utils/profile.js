@@ -19,7 +19,7 @@ const FEATURES = {
 
 // Lệnh slash theo tính năng. 'common' = bot nào cũng có.
 const COMMAND_FEATURE = {
-    config: 'common', emoji: 'common', bot_avatar: 'common', staff: 'common', owner: 'common', sticky: 'common',
+    config: 'common', kiemtra: 'common', emoji: 'common', bot_avatar: 'common', staff: 'common', owner: 'common', sticky: 'common',
     set_kenhsold: 'sold', taokenh: 'sold', xoakenh: 'sold',
     leaderboard: 'bxh', done: 'bxh',
     add_acc: 'autobuy', stock: 'autobuy', test_stock: 'autobuy', set_qr: 'autobuy', restock: 'autobuy', skin: 'autobuy', dang_anh: 'autobuy', moc_role: 'autobuy', payos: 'autobuy', editaccount: 'autobuy', khoacc: 'autobuy', listacc: 'autobuy'

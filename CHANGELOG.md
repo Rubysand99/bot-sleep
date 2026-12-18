@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · 2 Owner ghi cứng trong code
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 19/12 · Lệnh /kiemtra: kiểm tra bot đã cài đủ chưa
+- `/kiemtra` (chỉ Owner, dùng trong server cần kiểm tra) báo ✅ / ⚠️ / ❌ cho: biến môi trường (OWNER_ID, DATA_ENCRYPTION_KEY, MongoDB, ALLOWED_GUILD_IDS...), quyền của bot, các kênh / danh mục đã đặt bằng `/config` (có tồn tại, đúng loại, bot đủ quyền), role Staff / Owner / Seller, kho acc (acc thiếu thông tin đăng nhập, người bán chưa có payOS / VietQR) và emoji bot không thấy. Có cảnh báo khi server bật yêu cầu 2FA.
+
+## 18/12 · 2 Owner ghi cứng trong code
 - ID `1473293264613277798` và `846332174734983219` có toàn quyền như Owner gốc, dùng được bot ở mọi server, không cần cấu hình trên VPS.
 
 ## 18/12 · Thêm Owner gốc bằng OWNER_IDS
