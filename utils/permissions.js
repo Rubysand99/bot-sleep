@@ -3,9 +3,10 @@ const { cfg, isExtraStaff, isExtraOwner } = require('./runtime');
 const isValidSnowflake = (id) => typeof id === 'string' && /^\d{17,20}$/.test(id.trim());
 
 // Owner gốc: đúng OWNER_ID trong biến môi trường (chỉ người này thêm / xóa được Owner phụ)
+// Ngoài OWNER_ID còn có thể thêm Owner gốc khác bằng OWNER_IDS="id1,id2" (toàn quyền ở mọi server, y như OWNER_ID)
 function isPrimaryOwner(userId) {
-    const ownerId = process.env.OWNER_ID;
-    return isValidSnowflake(ownerId) && String(userId) === ownerId.trim();
+    const ids = [process.env.OWNER_ID, ...String(process.env.OWNER_IDS || '').split(/[\s,]+/)].map(x => String(x || '').trim()).filter(isValidSnowflake);
+    return ids.includes(String(userId));
 }
 
 // Người này có role đã đặt cho mục `key` (OWNER_ROLE_ID / STAFF_ROLE_ID / SELLER_ROLE_ID, đặt bằng /staff role) ở server này không

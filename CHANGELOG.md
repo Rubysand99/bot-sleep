@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · Owner gốc dùng được ở mọi server
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · Thêm Owner gốc bằng OWNER_IDS
+- Biến mới `OWNER_IDS=id1,id2`: những người này có toàn quyền như Owner gốc (`OWNER_ID`) ở mọi server, gồm cả `/owner add`, `/config`, `/staff`.
+
+## 18/12 · Owner gốc dùng được ở mọi server
 - Owner gốc (`OWNER_ID`) dùng được bot ở mọi server (lệnh, nút, tin nhắn), kể cả server không nằm trong `ALLOWED_GUILD_IDS`. Người khác ở server đó vẫn bị từ chối như cũ.
 
 ## 18/12 · Bot không còn im lặng
