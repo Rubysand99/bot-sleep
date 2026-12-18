@@ -1239,7 +1239,7 @@ async function handleInteractionInner(interaction) {
 async function handleInteractionCore(interaction) {
     try {
         // ALLOWED_GUILD_IDS: server lạ không được phục vụ, nhưng vẫn trả lời để người dùng không thấy "Ứng dụng không phản hồi"
-        if (interaction.guildId && !profile.guildAllowed(interaction.guildId)) {
+        if (interaction.guildId && !profile.guildAllowed(interaction.guildId) && !isPrimaryOwner(interaction.user?.id)) {   // Owner gốc dùng được ở mọi server
             log.warn('INTERACTION', 'Từ chối: server không nằm trong ALLOWED_GUILD_IDS', { guildId: interaction.guildId, thaoTac: interaction.commandName || interaction.customId });
             if (interaction.isAutocomplete?.()) return await interaction.respond([]).catch(() => null);
             return await interaction.reply({ content: '❌ Bot này chưa được bật ở server này. Hãy báo Owner thêm ID server vào `ALLOWED_GUILD_IDS`.', flags: EPHEMERAL }).catch(() => null);
@@ -1741,7 +1741,7 @@ async function handleSetQrCommand(message) {
 async function handleMessage(message) {
     const guildId = message.guildId || message.guild?.id;
     if (!guildId || message.author?.bot) return;
-    if (!profile.guildAllowed(guildId)) return;   // ALLOWED_GUILD_IDS: bỏ qua server lạ
+    if (!profile.guildAllowed(guildId) && !isPrimaryOwner(message.author?.id)) return;   // ALLOWED_GUILD_IDS: bỏ qua server lạ (trừ Owner gốc)
     if (profile.ownerOnlyGuild(guildId) && !isPrimaryOwner(message.author?.id)) return;   // OWNER_ONLY_GUILD_IDS
     return db.withGuild(guildId, () => handleMessageInner(message));
 }

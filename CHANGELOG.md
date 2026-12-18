@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · Bot không còn im lặng
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · Owner gốc dùng được ở mọi server
+- Owner gốc (`OWNER_ID`) dùng được bot ở mọi server (lệnh, nút, tin nhắn), kể cả server không nằm trong `ALLOWED_GUILD_IDS`. Người khác ở server đó vẫn bị từ chối như cũ.
+
+## 18/12 · Bot không còn im lặng
 - Server không nằm trong `ALLOWED_GUILD_IDS`: bấm nút / gõ lệnh nhận thông báo "Bot này chưa được bật ở server này" thay vì "Ứng dụng không phản hồi".
 - Mọi thao tác chưa được xử lý (nút cũ, lệnh không còn...) đều nhận thông báo báo lại, không để im lặng.
 

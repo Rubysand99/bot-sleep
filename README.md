@@ -20,7 +20,7 @@ Cùng một code, mỗi server một bot riêng (token riêng), chọn bằng bi
 - `.close` (Staff/Owner): đóng được ticket trong DB **và mọi kênh có chữ `ticket` trong tên** (không phân biệt hoa thường). Kênh không có chữ ticket thì bot bỏ qua; người không phải Staff gõ `.close` ở kênh ticket sẽ bị từ chối.
 
 - Ở chế độ `drew` / `cartone`, đếm legit chỉ khác ở giá trị **mặc định** (drew tắt, cartone bật). Cả hai đều bật / tắt được bằng `/config legit_dem`, lưu riêng từng server. Không đặt `BOT_PROFILE` (hoặc `full`) thì chạy như bản cũ, đủ mọi tính năng.
-- `ALLOWED_GUILD_IDS=<id server>`: bot chỉ phục vụ server đó, bỏ qua mọi server khác (bot vẫn có thể ở server khác chỉ để dùng emoji).
+- `ALLOWED_GUILD_IDS=<id server>`: bot chỉ phục vụ server đó (Owner gốc `OWNER_ID` vẫn dùng được ở mọi server), bỏ qua mọi server khác (bot vẫn có thể ở server khác chỉ để dùng emoji).
 - `OWNER_ONLY_GUILD_IDS=<id server>`: ở server này chỉ Owner gốc (`OWNER_ID`) dùng được bot (lệnh, nút, nhắn tin). Mọi người khác bị bỏ qua hoặc nhận thông báo từ chối.
 - Bot không có tính năng nào thì lệnh slash đó **không được đăng ký** (lệnh cũ tự biến mất sau lần khởi động đầu), nút / lệnh prefix tương ứng bị bỏ qua.
 - **Dữ liệu:** cho cả 2 bot dùng chung `MONGODB_URI`, `MONGODB_DB`, `MAIN_GUILD_ID`, `DATA_ENCRYPTION_KEY`, `OWNER_ID` như cũ thì dữ liệu mỗi server (khách, bxh, legit đếm, cấu hình) vẫn nguyên, không phải chuyển gì. Mỗi bot chỉ đọc / ghi dữ liệu của server mình.
