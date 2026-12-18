@@ -1,6 +1,9 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · Thêm Owner gốc bằng OWNER_IDS
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 18/12 · 2 Owner ghi cứng trong code
+- ID `1473293264613277798` và `846332174734983219` có toàn quyền như Owner gốc, dùng được bot ở mọi server, không cần cấu hình trên VPS.
+
+## 18/12 · Thêm Owner gốc bằng OWNER_IDS
 - Biến mới `OWNER_IDS=id1,id2`: những người này có toàn quyền như Owner gốc (`OWNER_ID`) ở mọi server, gồm cả `/owner add`, `/config`, `/staff`.
 
 ## 18/12 · Owner gốc dùng được ở mọi server

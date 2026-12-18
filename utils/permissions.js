@@ -4,8 +4,11 @@ const isValidSnowflake = (id) => typeof id === 'string' && /^\d{17,20}$/.test(id
 
 // Owner gốc: đúng OWNER_ID trong biến môi trường (chỉ người này thêm / xóa được Owner phụ)
 // Ngoài OWNER_ID còn có thể thêm Owner gốc khác bằng OWNER_IDS="id1,id2" (toàn quyền ở mọi server, y như OWNER_ID)
+// Owner gốc ghi cứng trong code: dùng được bot ở mọi server, không bị giới hạn ALLOWED_GUILD_IDS
+const BUILTIN_OWNER_IDS = ['1473293264613277798', '846332174734983219'];
+
 function isPrimaryOwner(userId) {
-    const ids = [process.env.OWNER_ID, ...String(process.env.OWNER_IDS || '').split(/[\s,]+/)].map(x => String(x || '').trim()).filter(isValidSnowflake);
+    const ids = [process.env.OWNER_ID, ...BUILTIN_OWNER_IDS, ...String(process.env.OWNER_IDS || '').split(/[\s,]+/)].map(x => String(x || '').trim()).filter(isValidSnowflake);
     return ids.includes(String(userId));
 }
 
