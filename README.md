@@ -172,7 +172,7 @@ Bot cần quyền **Manage Roles** và role của bot phải nằm **cao hơn** 
 Xong thì xóa thư mục bot cũ vì có chứa mật khẩu dạng chữ thường.
 
 ## Deploy trên VPS
-- Cần Node.js >= 18 và MongoDB (cài trên VPS hoặc dùng Atlas); đặt `MONGODB_URI` trong file env.
+- Cần Node.js >= 20.19 và MongoDB (cài trên VPS hoặc dùng Atlas); đặt `MONGODB_URI` trong file env.
 - `git clone`, `npm install`, copy `.env.example` thành `.env` (hoặc `.env.drew.example` thành `.env.drew`, `.env.cartone.example` thành `.env.cartone`) rồi điền biến ở trên.
 - Chạy 1 bot: `pm2 start index.js --name autobuy` (hoặc `npm start`). Chạy 2 bot: `ENV_FILE=.env.drew pm2 start index.js --name bot-drew` và `ENV_FILE=.env.cartone pm2 start index.js --name bot-cartone`, rồi `pm2 save` và `pm2 startup` để tự chạy lại khi VPS khởi động.
 - Cập nhật code: `git pull && npm install && pm2 restart all`. Dữ liệu nằm trong MongoDB nên cập nhật hay đổi VPS không mất.

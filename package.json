@@ -4,7 +4,7 @@
   "description": "Bot Discord bán tài khoản Minecraft: card, ticket, VietQR, giao hàng qua DM",
   "main": "index.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19"
   },
   "scripts": {
     "start": "node index.js",
@@ -18,7 +18,7 @@
     "discord.js": "^14.15.3",
     "dotenv": "^16.4.5",
     "gifenc": "^1.0.3",
-    "mongodb": "^6.10.0",
+    "mongodb": "^7.10.1",
     "omggif": "^1.0.10",
     "qrcode": "^1.5.4"
   }
