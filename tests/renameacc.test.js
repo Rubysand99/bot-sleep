@@ -33,6 +33,22 @@ const t = async (n, f) => { await f(); pass++; console.log(`  ✅ ${n}`); };
         assert.strictEqual((await db.renameAccount('Other', 'Zzz')).reason, 'busy');
         assert.strictEqual((await db.renameAccount('khongco', 'Zzz')).reason, 'busy');
     });
+    await t('bot sập giữa lúc đổi tên: acc kẹt RENAMING được trả về trạng thái cũ; bản đã nhân đôi thì xóa bản cũ', async () => {
+        // Trường hợp 1: sập trước khi tạo bản mới (acc đang khóa) -> về LOCKED
+        await db.upsertAccount({ username: 'Stuck1', price: '5k', sellerId: '9', status: 'AVAILABLE' });
+        await db.lockAccount('Stuck1');
+        await db.updateAccount('Stuck1', { status: 'RENAMING', renamingFrom: 'LOCKED' });
+        // Trường hợp 2: sập sau khi tạo bản mới, chưa xóa bản cũ
+        await db.upsertAccount({ username: 'Dup', price: '5k', sellerId: '9', status: 'AVAILABLE', cardChannelId: 'c-dup' });
+        await db.upsertAccount({ username: 'DupNew', price: '5k', sellerId: '9', status: 'AVAILABLE', cardChannelId: 'c-dup' });
+        await db.updateAccount('Dup', { status: 'RENAMING', renamingFrom: 'AVAILABLE' });
+        assert.strictEqual(await db.recoverRenamingAccounts(), 2);
+        assert.strictEqual((await db.getAccount('Stuck1')).status, 'LOCKED');
+        assert.strictEqual((await db.getAccount('Stuck1')).renamingFrom, undefined);
+        assert.strictEqual(await db.getAccount('Dup'), null);
+        assert.strictEqual((await db.getAccount('DupNew')).status, 'AVAILABLE');
+        assert.strictEqual(await db.recoverRenamingAccounts(), 0);
+    });
     console.log(`\n${pass} kiểm thử đổi username đạt`);
     process.exit(0);
 })().catch(e => { console.error('❌', e); process.exit(1); });

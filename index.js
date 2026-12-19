@@ -343,6 +343,14 @@ function autoConfirmInteraction(channel, ticket) {
 }
 
 async function checkPayosTicket(t) {
+    // Đã ghi nhận 'paid' nhưng chưa xác nhận xong (bot sập giữa chừng): giao tiếp, không hỏi payOS lại. handleConfirm có khóa nguyên tử nên an toàn.
+    if (t.payos.state === 'paid') {
+        const ch = await client.channels.fetch(t._id).catch(() => null);
+        if (!ch || !ch.send) return;
+        log.info('PAYOS', 'Ticket đã thanh toán nhưng chưa giao, tự giao lại', { ticket: t._id });
+        await handleConfirm(autoConfirmInteraction(ch, t));
+        return;
+    }
     const creds = await payosCredsFor(t.payos.sellerId);
     if (!creds) return;   // chưa còn khóa: staff bấm Confirm tay
     let info;
@@ -383,7 +391,7 @@ async function runPayosChecks() {
     try {
         for (const gid of guildIdsToSweep()) {
             await db.withGuild(gid, async () => {
-                const tickets = (await db.listTickets()).filter(t => t.payos && t.payos.state === 'pending' && !t.confirmed);
+                const tickets = (await db.listTickets()).filter(t => t.payos && (t.payos.state === 'pending' || t.payos.state === 'paid') && !t.confirmed);
                 for (const t of tickets) {
                     await checkPayosTicket(t).catch(err => log.error('PAYOS', 'Lỗi kiểm tra ticket', { ticket: t._id, ...errInfo(err) }));
                 }
@@ -470,6 +478,8 @@ async function reconcileOnStartup() {
                 for (const t of await db.listTickets()) {
                     if (!(await channelExists(t._id))) await handleCancelTicket(t._id);
                 }
+                const fixedRename = await db.recoverRenamingAccounts();
+                if (fixedRename) log.warn('RECONCILE', 'Đã dọn acc kẹt trạng thái RENAMING', { server: gid, soLuong: fixedRename });
                 for (const a of await db.findAccounts({ status: 'PROCESSING' })) {
                     const ticket = await db.getTicketByUsername(a._id);
                     if (!ticket) {

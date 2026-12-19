@@ -1,6 +1,12 @@
 # Nhật ký cập nhật
 
-Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 19/12 · Lệnh /kiemtra: kiểm tra bot đã cài đủ chưa
+Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 19/12 · Sửa lỗi sau đợt review code
+- payOS: nếu bot sập ngay sau khi ghi nhận khách đã trả tiền, lượt quét sau tự giao acc (trước đây ticket bị bỏ sót, phải chờ staff bấm Confirm).
+- Đổi tên acc: nếu bot sập giữa chừng, lúc khởi động bot tự dọn acc kẹt `RENAMING` (trả về trạng thái cũ, hoặc xóa bản cũ nếu bản mới đã tạo xong).
+- `scripts/auto-update.sh`: dùng `npm ci`, kiểm tra cú pháp trước khi restart, sau restart kiểm tra service còn chạy, nếu hỏng tự quay về bản cũ và bỏ qua commit hỏng cho đến khi có commit mới.
+- Cập nhật thư viện `ws` và `follow-redirects` (lỗ hổng bảo mật). `mongodb` chưa lên 7.x vì cần Node >= 20.19.
+
+## 19/12 · Lệnh /kiemtra: kiểm tra bot đã cài đủ chưa
 - `/kiemtra` (chỉ Owner, dùng trong server cần kiểm tra) báo ✅ / ⚠️ / ❌ cho: biến môi trường (OWNER_ID, DATA_ENCRYPTION_KEY, MongoDB, ALLOWED_GUILD_IDS...), quyền của bot, các kênh / danh mục đã đặt bằng `/config` (có tồn tại, đúng loại, bot đủ quyền), role Staff / Owner / Seller, kho acc (acc thiếu thông tin đăng nhập, người bán chưa có payOS / VietQR) và emoji bot không thấy. Có cảnh báo khi server bật yêu cầu 2FA.
 
 ## 18/12 · 2 Owner ghi cứng trong code

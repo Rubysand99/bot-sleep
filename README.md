@@ -176,7 +176,7 @@ Xong thì xóa thư mục bot cũ vì có chứa mật khẩu dạng chữ thư�
 - `git clone`, `npm install`, copy `.env.example` thành `.env` (hoặc `.env.drew.example` thành `.env.drew`, `.env.cartone.example` thành `.env.cartone`) rồi điền biến ở trên.
 - Chạy 1 bot: `pm2 start index.js --name autobuy` (hoặc `npm start`). Chạy 2 bot: `ENV_FILE=.env.drew pm2 start index.js --name bot-drew` và `ENV_FILE=.env.cartone pm2 start index.js --name bot-cartone`, rồi `pm2 save` và `pm2 startup` để tự chạy lại khi VPS khởi động.
 - Cập nhật code: `git pull && npm install && pm2 restart all`. Dữ liệu nằm trong MongoDB nên cập nhật hay đổi VPS không mất.
-- **Tự cập nhật (không cần SSH mỗi lần):** `scripts/auto-update.sh` kiểm tra GitHub, có commit mới trên `main` thì tự `git reset --hard origin/main`, `npm install` (chỉ khi package đổi) rồi restart 2 service systemd (`bot-sleep-drew.service`, `bot-sleep-cartone.service`). Không có code mới thì không làm gì. Cài 1 lần trên VPS:
+- **Tự cập nhật (không cần SSH mỗi lần):** `scripts/auto-update.sh` kiểm tra GitHub, có commit mới trên `main` thì tự `git reset --hard origin/main`, `npm install` (chỉ khi package đổi) rồi restart 2 service systemd (`bot-sleep-drew.service`, `bot-sleep-cartone.service`). Trước khi restart script kiểm tra cú pháp code; sau restart chờ `HEALTH_WAIT` giây (mặc định 15) kiểm tra service còn chạy, nếu hỏng thì tự quay về bản cũ (commit hỏng bị bỏ qua đến khi có commit mới). Không có code mới thì không làm gì. Cài 1 lần trên VPS:
   ```
   chmod +x scripts/auto-update.sh
   crontab -e

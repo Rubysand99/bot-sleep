@@ -1036,6 +1036,23 @@ const msgFor = (channel, authorId, content, member) => {
         await index.runPayosChecks();
         assert.equal(ticketCh.sent.length, n, 'không báo lặp');
     });
+    await test('bot sập sau khi ghi nhận đã trả tiền (state=paid, chưa confirm): lượt quét sau tự giao acc, không giao 2 lần', async () => {
+        payosStatus = 'PENDING';
+        const buyer = users.get('800000000000000002');
+        const { cardCh, cardMsg } = await seedAccount('pay5');
+        await buy('pay5', buyer.id, cardCh, cardMsg);
+        const ticketCh = guild.channels.created.at(-1).ch; ticketCh.guild = guild;
+        const t0 = await ticketWith(ticketCh);
+        await db.updateTicket(ticketCh.id, { payos: { ...t0.payos, state: 'paid', amountPaid: t0.payos.amount } });   // mô phỏng sập ngay sau khi ghi 'paid'
+        const dmBefore = buyer.dms.length;
+        await index.runPayosChecks();
+        const t = await ticketWith(ticketCh);
+        assert.equal(t.confirmed, true); assert.equal(t.delivery, 'dm');
+        assert.equal(buyer.dms.length, dmBefore + 1);
+        assert.equal((await db.getAccount('pay5')).status, 'SOLD');
+        await index.runPayosChecks();
+        assert.equal(buyer.dms.length, dmBefore + 1);
+    });
     await test('tạo link payOS lỗi: ticket vẫn tạo bằng VietQR, báo xác nhận thủ công', async () => {
         payosStatus = 'PENDING'; payosCreateFails = true;
         const buyer = users.get('800000000000000002');

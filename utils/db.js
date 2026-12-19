@@ -186,22 +186,42 @@ async function renameAccount(oldName, newName) {
         }
         return { ok: false, reason: 'busy' };
     }
-    // Giữ chỗ nguyên tử: trong lúc đổi tên không ai bấm BUY được (BUY chỉ nhận AVAILABLE)
+    // Giữ chỗ nguyên tử: trong lúc đổi tên không ai bấm BUY được (BUY chỉ nhận AVAILABLE).
+    // Ghi nhớ trạng thái cũ (renamingFrom) để recoverRenamingAccounts khôi phục nếu bot sập giữa chừng.
+    const cur = await col('accounts').findOne({ _id: oldId }, NO_CREDS);
+    if (!cur || !['AVAILABLE', 'LOCKED'].includes(cur.status)) return { ok: false, reason: 'busy' };
     const doc = await col('accounts').findOneAndUpdate(
-        { _id: oldId, status: { $in: ['AVAILABLE', 'LOCKED'] } },
-        { $set: { status: 'RENAMING', updatedAt: now() } },
+        { _id: oldId, status: cur.status },
+        { $set: { status: 'RENAMING', renamingFrom: cur.status, updatedAt: now() } },
         { returnDocument: 'before' }
     );
     if (!doc) return { ok: false, reason: 'busy' };
     try {
         await col('accounts').insertOne({ ...doc, _id: newId, username: String(newName), updatedAt: now() });
     } catch (err) {
-        await col('accounts').updateOne({ _id: oldId }, { $set: { status: doc.status } });
+        await col('accounts').updateOne({ _id: oldId }, { $set: { status: doc.status }, $unset: { renamingFrom: '' } });
         if (err && err.code === 11000) return { ok: false, reason: 'exists' };
         throw err;
     }
     await col('accounts').deleteOne({ _id: oldId });
     return { ok: true, status: doc.status };
+}
+
+// Dọn acc kẹt ở trạng thái RENAMING (bot sập giữa lúc đổi tên). Chạy khi khởi động.
+//  - Đã có bản mới (cùng kênh card, khác mã): đổi tên đã xong gần hết, xóa bản cũ.
+//  - Chưa có: trả về trạng thái trước đó (AVAILABLE nếu không rõ).
+// Trả về số acc đã xử lý.
+async function recoverRenamingAccounts() {
+    let n = 0;
+    for (const a of await col('accounts').find({ status: 'RENAMING' }, NO_CREDS).toArray()) {
+        const twin = a.cardChannelId
+            ? await col('accounts').findOne({ cardChannelId: a.cardChannelId, _id: { $ne: a._id }, status: { $ne: 'RENAMING' } }, NO_CREDS)
+            : null;
+        if (twin) await col('accounts').deleteOne({ _id: a._id, status: 'RENAMING' });
+        else await col('accounts').updateOne({ _id: a._id, status: 'RENAMING' }, { $set: { status: a.renamingFrom === 'LOCKED' ? 'LOCKED' : 'AVAILABLE', updatedAt: now() }, $unset: { renamingFrom: '' } });
+        n++;
+    }
+    return n;
 }
 
 // Đánh dấu SOLD nguyên tử: trả về tài khoản nếu vừa chuyển sang SOLD, null nếu đã SOLD từ trước.
@@ -545,7 +565,7 @@ module.exports = {
     adjustCustomerTotal,
     connect, close, withGuild, currentGuildId, knownGuildIds, MAIN_GUILD_ID,
     getAccount, findAccounts, findAccountByCardChannel, upsertAccount, updateAccount,
-    claimAccount, releaseAccount, lockAccount, unlockAccount, renameAccount, markAccountSold, getAccountCredentials, wipeCredentials,
+    claimAccount, releaseAccount, lockAccount, unlockAccount, renameAccount, recoverRenamingAccounts, markAccountSold, getAccountCredentials, wipeCredentials,
     getStaffQR, saveStaffQR, getPayosChannel, savePayosChannel, hasPayosChannel, deletePayosChannel, resolveBotVersion, getUpdateNoticeState, saveUpdateNoticeState,
     getTicket, isTicketChannel, saveTicket, updateTicket, deleteTicket, listTickets, getTicketByUsername, lockTicketConfirm, claimDueAutoClose, markTicketRevenue, countOpenTicketsByBuyer,
     getSetting, saveSetting, getSettingsWithPrefix, nextLegitNumber,
