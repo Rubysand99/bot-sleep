@@ -219,7 +219,7 @@ async function renderAccountCard(account, fallback = {}) {
         });
         if (!card?.buffer) return null;
         accountCardCache.set(key, { at: Date.now(), card });
-        while (accountCardCache.size > 20) accountCardCache.delete(accountCardCache.keys().next().value);
+        while (accountCardCache.size > 5) accountCardCache.delete(accountCardCache.keys().next().value);
         return card;
     } catch (err) {
         console.error('[LỖI ẢNH STOCK]:', err.message);
