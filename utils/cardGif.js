@@ -313,7 +313,8 @@ function* gifFrames(buffer) {
         const info = reader.frameInfo(i);
         if (info.disposal === 3) saved = px.slice();
         reader.decodeAndBlitFrameRGBA(i, px);
-        yield { rgba: px.slice(), width: w, height: h, delay: Math.max(20, (info.delay || 5) * 10) };
+        // Trả thẳng bộ đệm px (không sao chép): nơi dùng phải xong việc với khung này trước khi lấy khung kế tiếp
+        yield { rgba: px, width: w, height: h, delay: Math.max(20, (info.delay || 5) * 10) };
         prevInfo = info;
     }
 }
@@ -363,16 +364,21 @@ async function encode(bgBuffer, data, W, frameStep) {
     };
 
     // Bảng màu chung cho cả GIF (nhỏ hơn + không nhấp nháy giữa các khung); lấy mẫu vài khung và thêm các màu chủ đạo của chữ
-    const frames = [];
-    for (const frame of gifFrames(bgBuffer)) { frames.push(frame); await tick(); }
-    const total = frames.length;
+    // Không giữ cả loạt khung nền trong RAM (mỗi khung ~1MB, GIF nền ~50 khung): đọc GIF nền 2 lượt, mỗi lúc chỉ có 1 khung.
+    const total = new GifReader(bgBuffer).numFrames();
     const sampleIdx = new Set(Array.from({ length: Math.min(6, total) }, (_, k) => Math.floor(k * total / Math.min(6, total))));
+    const lastSample = sampleIdx.size ? Math.max(...sampleIdx) : -1;
     const chunks = [];
-    for (const idx of sampleIdx) {
-        const rgba = compose(frames[idx], idx / total);
-        const sub = new Uint8Array(Math.ceil(rgba.length / 16) * 4);
-        for (let p = 0, q = 0; p < rgba.length; p += 16, q += 4) { sub[q] = rgba[p]; sub[q + 1] = rgba[p + 1]; sub[q + 2] = rgba[p + 2]; sub[q + 3] = 255; }
-        chunks.push(sub);
+    let fi = 0;
+    for (const frame of gifFrames(bgBuffer)) {
+        if (sampleIdx.has(fi)) {
+            const rgba = compose(frame, fi / total);
+            const sub = new Uint8Array(Math.ceil(rgba.length / 16) * 4);
+            for (let p = 0, q = 0; p < rgba.length; p += 16, q += 4) { sub[q] = rgba[p]; sub[q + 1] = rgba[p + 1]; sub[q + 2] = rgba[p + 2]; sub[q + 3] = 255; }
+            chunks.push(sub);
+        }
+        fi++;
+        if (fi > lastSample) break;
         await tick();
     }
     const baseColors = drew ? cardDrew.PALETTE_COLORS : BASE_COLORS;
@@ -387,10 +393,12 @@ async function encode(bgBuffer, data, W, frameStep) {
     const gif = GIFEncoder();
     let first = true;
     let carry = 0;
-    for (let i = 0; i < total; i++) {
-        carry += frames[i].delay;
-        if (i % frameStep !== 0) continue;
-        const rgba = compose(frames[i], i / total);
+    let i = 0;
+    for (const frame of gifFrames(bgBuffer)) {
+        carry += frame.delay;
+        const idx = i++;
+        if (idx % frameStep !== 0) continue;
+        const rgba = compose(frame, idx / total);
         const index = applyPalette(rgba, palette, 'rgb565');
         gif.writeFrame(index, W, H, first ? { palette, delay: carry, repeat: 0 } : { delay: carry });
         first = false;
