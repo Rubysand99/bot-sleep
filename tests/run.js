@@ -146,7 +146,7 @@ const msgFor = (channel, authorId, content, member) => {
     await require(path.join(root, 'utils/config')).setLegitChannel(guild.id, LEGIT_CH);
     console.log('\n[1] Tiền, mã hóa, form');
     await test('parseAmount hiểu định dạng tiền kiểu Việt', () => {
-        const cases = { '140k': 140000, '250000': 250000, '1.2M': 1200000, '1.500.000': 1500000, '1.500.000đ': 1500000, '1,5tr': 1500000, '2tr': 2000000, '140': 140000, '100.000': 100000, '': 0 };
+        const cases = { '140k': 140000, '250000': 250000, '1.2M': 1200000, '1.500.000': 1500000, '1.500.000đ': 1500000, '1,5tr': 1500000, '2tr': 2000000, '140': 140000, '100.000': 100000, '': 0, '1tr2': 1200000, '1m5': 1500000, '1,2tr': 1200000, '1tr200k': 0 };
         for (const [input, want] of Object.entries(cases)) assert.equal(parseAmount(input), want, `parseAmount(${JSON.stringify(input)})`);
     });
     await test('formatPriceDisplay đặt tên kênh đúng (1.2M không còn thành "1k")', () => {

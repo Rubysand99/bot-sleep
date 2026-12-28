@@ -4,8 +4,14 @@ function parseAmount(raw) {
     if (typeof raw === 'number') return Number.isFinite(raw) ? Math.round(raw) : 0;
 
     const s = String(raw).toLowerCase().replace(/\s+/g, '').replace(/(vnđ|vnd|đ|d)$/u, '');
+    // '1tr2' / '1m5' = 1,2 triệu / 1,5 triệu
+    const c = s.match(/^(\d+)(?:tr|trieu|triệu|m)(\d{1,3})$/u);
+    if (c) return Math.round((Number(c[1]) + Number(c[2]) / 10 ** c[2].length) * 1_000_000);
+
     const m = s.match(/^([\d.,]+)(k|nghin|nghìn|tr|trieu|triệu|m)?$/u);
     if (!m) {
+        // số kèm đơn vị mà không khớp mẫu nào (vd '1tr200k'): trả 0 để không bán sai giá
+        if (/\d\s*(k|tr|m)/u.test(s)) return 0;
         // chuỗi lạ: chỉ lấy các chữ số
         const digits = s.replace(/\D/g, '');
         return digits ? parseInt(digits, 10) : 0;

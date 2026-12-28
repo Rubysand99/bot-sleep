@@ -6,6 +6,9 @@ Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 19/12 · Sửa lỗi sa
 - `scripts/auto-update.sh`: dùng `npm ci`, kiểm tra cú pháp trước khi restart, sau restart kiểm tra service còn chạy, nếu hỏng tự quay về bản cũ và bỏ qua commit hỏng cho đến khi có commit mới.
 - Cập nhật thư viện `ws` và `follow-redirects` (lỗ hổng bảo mật). Nâng `mongodb` lên 7.10.1 (hết cảnh báo `npm audit`), nên bot yêu cầu Node >= 20.19.
 
+## 28/12 · Sửa đọc giá
+- Giá `1tr2`, `1m5` trước đây bị hiểu thành 12đ, 15đ; nay đúng 1.200.000 và 1.500.000. Giá mơ hồ như `1tr200k` trả về 0.
+
 ## 19/12 · Lệnh /kiemtra: kiểm tra bot đã cài đủ chưa
 - `/kiemtra` (chỉ Owner, dùng trong server cần kiểm tra) báo ✅ / ⚠️ / ❌ cho: biến môi trường (OWNER_ID, DATA_ENCRYPTION_KEY, MongoDB, ALLOWED_GUILD_IDS...), quyền của bot, các kênh / danh mục đã đặt bằng `/config` (có tồn tại, đúng loại, bot đủ quyền), role Staff / Owner / Seller, kho acc (acc thiếu thông tin đăng nhập, người bán chưa có payOS / VietQR) và emoji bot không thấy. Có cảnh báo khi server bật yêu cầu 2FA.
 
