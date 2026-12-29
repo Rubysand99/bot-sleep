@@ -166,7 +166,7 @@ Bot cần quyền **Manage Roles** và role của bot phải nằm **cao hơn** 
 - Mỗi lần bot khởi động / deploy, bot tự quét lại kênh legit của tất cả server (100 tin mới nhất): tin đúng mẫu `+1 legit @người_bán ...` chưa được react thì react bù (server bật đếm thì đếm số theo thứ tự cũ → mới rồi đổi tên kênh), đồng thời cập nhật lại bảng xếp hạng.
 - `.done` (hoặc `/done`): cộng doanh thu cho khách và sửa ngay bảng xếp hạng của mọi server. Mỗi ticket chỉ ghi doanh thu đúng 1 lần (dùng chung với nút Confirm).
 - `/set_kenhsold danhmuc`: danh mục chứa kênh đã bán.
-- `/removecategory`: xóa các kênh trong danh mục Sold, ghi tên vào kênh chung `sold-N` (N = tổng số kênh đã dọn, nằm trong danh mục Sold). Danh mục được giữ lại.
+- `/removecategory [danhmuc]`: xóa các kênh trong danh mục được chọn (bỏ trống = danh mục Sold; không dọn được danh mục ticket), ghi tên vào kênh chung `sold-N` (N = tổng số kênh đã dọn, nằm trong danh mục Sold). Danh mục được giữ lại.
 
 ## Chuyển dữ liệu từ bản cũ (JSON)
 `npm run migrate -- <thư_mục_bot_cũ>` (an toàn khi chạy lại, không ghi đè dữ liệu đã có).

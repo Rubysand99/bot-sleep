@@ -93,6 +93,18 @@ const t = async (name, fn) => { await fn(); pass++; console.log('  ✅ ' + name)
         assert.strictEqual(g.created[0].sent.length, 1);
         assert.doesNotMatch(list(g.created[0].sent[0]), /k0\n/);
     });
+    await t('chọn danh mục khác: chỉ xóa kênh ở đó, nhật ký vẫn nằm trong Sold; chặn danh mục ticket', async () => {
+        await reset();
+        const other = { id: '333333333333333333', name: 'Cũ', type: ChannelType.GuildCategory };
+        const g = mkGuild({ children: 2, extraCats: [other] });
+        g.channels.cache.set('o1', { id: 'o1', name: 'o1', parentId: other.id, type: ChannelType.GuildText, async delete() { g.channels.cache.delete('o1'); } });
+        runtime.setOverride('TICKET_CATEGORY_ID@g1', other.id);
+        assert.match((await cleanSoldCategory(g, CAT, other.id)).problem, /ticket/);
+        runtime.clearOverrides();
+        const r = await cleanSoldCategory(g, CAT, other.id);
+        assert.ok(r.ok); assert.strictEqual(r.count, 1); assert.strictEqual(left(g), 2);
+        assert.strictEqual(g.created[0].parentId, CAT);
+    });
     await t('không tạo được kênh ghi nhật ký thì KHÔNG xóa gì', async () => {
         await reset();
         const g = mkGuild({ children: 3 });

@@ -6,6 +6,9 @@ Mỗi bản cập nhật / sửa lỗi thêm 1 mục "## 19/12 · Sửa lỗi sa
 - `scripts/auto-update.sh`: dùng `npm ci`, kiểm tra cú pháp trước khi restart, sau restart kiểm tra service còn chạy, nếu hỏng tự quay về bản cũ và bỏ qua commit hỏng cho đến khi có commit mới.
 - Cập nhật thư viện `ws` và `follow-redirects` (lỗ hổng bảo mật). Nâng `mongodb` lên 7.10.1 (hết cảnh báo `npm audit`), nên bot yêu cầu Node >= 20.19.
 
+## 29/12 · /removecategory chọn được danh mục
+- Thêm ô `danhmuc`: chọn danh mục cần dọn, bỏ trống thì dọn danh mục Sold đang đặt. Không cho dọn danh mục ticket.
+
 ## 29/12 · Đổi cách dọn danh mục Sold
 - Chỉ dùng 1 danh mục Sold. Khi đầy 50 kênh hoặc gõ `/removecategory`: xóa các kênh trong đó, ghi tên vào kênh `sold-N` (N = tổng số kênh đã dọn, bot tự tạo trong danh mục Sold).
 

@@ -4,6 +4,7 @@
 // ghi tên vào kênh chung "sold-<tổng số kênh đã dọn>" (mỗi lần dọn 1 embed). Danh mục được giữ lại dùng tiếp.
 const { ChannelType, EmbedBuilder } = require('discord.js');
 const db = require('./db');
+const { cfg } = require('./runtime');
 const { checkDeletable } = require('./channelManager');
 
 const MAX_CHANNELS_PER_CATEGORY = 50;   // giới hạn của Discord
@@ -60,15 +61,17 @@ function chunk(names) {
     return parts;
 }
 
-const buildEmbeds = (names, total) => chunk(names).map(text => new EmbedBuilder()
-    .setTitle(`🧹 Đã dọn ${names.length} kênh Sold`)
+const buildEmbeds = (names, total, label) => chunk(names).map(text => new EmbedBuilder()
+    .setTitle(`🧹 Đã dọn ${names.length} kênh ${label}`.slice(0, 256))
     .setColor('#FF4D4D')
     .setDescription(text || '*(không xóa được kênh nào)*')
     .setFooter({ text: `Tổng đã dọn: ${total}` })
     .setTimestamp());
 
 // Dọn danh mục Sold (gọi bên trong withGuildLock). Ghi danh sách TRƯỚC rồi mới xóa: không ghi được thì không xóa gì.
-async function cleanup(guild, cat) {
+// cat = danh mục được dọn; home = danh mục Sold (nơi đặt kênh nhật ký)
+async function cleanup(guild, cat, home = cat) {
+    const label = cat.id === home.id ? 'Sold' : `trong ${cat.name}`;
     const targets = [];
     const logId = await db.getSetting(logKey(guild));
     for (const c of [...guild.channels.cache.values()].filter(x => x?.parentId === cat.id)) {
@@ -78,8 +81,8 @@ async function cleanup(guild, cat) {
 
     const before = Number(await db.getSetting(countKey(guild), 0)) || 0;
     const names = targets.map(c => c.name);
-    const logChannel = await getLogChannel(guild, cat, before + targets.length);
-    const message = await logChannel.send({ embeds: buildEmbeds(names, before + targets.length).slice(0, 10), allowedMentions: { parse: [] } });
+    const logChannel = await getLogChannel(guild, home, before + targets.length);
+    const message = await logChannel.send({ embeds: buildEmbeds(names, before + targets.length, label).slice(0, 10), allowedMentions: { parse: [] } });
 
     const deleted = [];
     let error = null;
@@ -91,8 +94,8 @@ async function cleanup(guild, cat) {
 
     const total = before + deleted.length;
     await db.saveSetting(countKey(guild), total);
-    if (deleted.length !== targets.length) await message.edit({ embeds: buildEmbeds(deleted, total).slice(0, 10) }).catch(() => null);
-    if (logChannel.parentId !== cat.id) await Promise.resolve(logChannel.setParent(cat.id, { lockPermissions: false })).catch(() => null);
+    if (deleted.length !== targets.length) await message.edit({ embeds: buildEmbeds(deleted, total, label).slice(0, 10) }).catch(() => null);
+    if (logChannel.parentId !== home.id) await Promise.resolve(logChannel.setParent(home.id, { lockPermissions: false })).catch(() => null);
     // Discord giới hạn đổi tên 2 lần / 10 phút nên không chờ
     if (logChannel.name !== `sold-${total}`) Promise.resolve(logChannel.setName(`sold-${total}`)).catch(() => null);
     if (!deleted.length && error) throw error;
@@ -104,16 +107,23 @@ const cleanupProblem = (err) => err?.code === 50013
     : `Không dọn được: ${err?.message || 'lỗi không rõ'}`;
 
 // Dọn theo yêu cầu (lệnh /removecategory). Trả về { ok, count?, total?, failed?, logChannel?, problem? }, không ném lỗi.
-async function cleanSoldCategory(guild, soldCatId) {
+// targetId: danh mục khác do Owner chọn; bỏ trống thì dọn danh mục Sold
+async function cleanSoldCategory(guild, soldCatId, targetId = null) {
     if (!soldCatId) return { ok: false, problem: 'Chưa đặt **danh mục Sold**: dùng `/set_kenhsold` trước.' };
     const cat = await guild.channels.fetch(soldCatId).catch(() => null);
     if (!cat || cat.type !== ChannelType.GuildCategory) {
         return { ok: false, problem: 'Danh mục Sold đang đặt không còn tồn tại hoặc không phải danh mục. Chạy lại `/set_kenhsold`.' };
     }
+    let target = cat;
+    if (targetId && targetId !== cat.id) {
+        target = await guild.channels.fetch(targetId).catch(() => null);
+        if (!target || target.type !== ChannelType.GuildCategory) return { ok: false, problem: 'Mục đã chọn không phải danh mục.' };
+        if (target.id === cfg('TICKET_CATEGORY_ID', guild)) return { ok: false, problem: 'Không dọn danh mục ticket (sẽ hủy các đơn đang mở).' };
+    }
     return withGuildLock(guild.id, async () => {
         try {
-            const r = await cleanup(guild, cat);
-            if (!r.count) return { ok: false, problem: `Danh mục **${cat.name}** không có kênh nào để dọn.` };
+            const r = await cleanup(guild, target, cat);
+            if (!r.count) return { ok: false, problem: `Danh mục **${target.name}** không có kênh nào để dọn.` };
             return { ok: true, ...r };
         } catch (err) {
             return { ok: false, err, problem: cleanupProblem(err) };
