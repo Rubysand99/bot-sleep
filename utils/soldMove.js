@@ -1,7 +1,10 @@
 // Chuyển kênh đã bán sang danh mục Sold (dùng chung cho lệnh `sold` và nút Confirm của ticket).
 // Trả về { ok, moved, problem?, err?, created? } và KHÔNG ném lỗi, để người gọi tự log / báo cho staff.
-// Danh mục Sold đầy 50 kênh thì tự dùng / tạo danh mục "<tên> 1", "<tên> 2", ... (cùng quyền với danh mục gốc).
+// Danh mục Sold đầy 50 kênh thì "xoay vòng": danh mục cũ đổi tên thành "<tên> 1", "<tên> 2", ... và một danh mục
+// mới mang tên "<tên>" (cùng quyền) trở thành danh mục Sold. Lệnh /removecategory dùng chung cơ chế này.
 const { ChannelType } = require('discord.js');
+const { setConfig } = require('./config');
+const { cfg } = require('./runtime');
 
 const MAX_CHANNELS_PER_CATEGORY = 50;   // giới hạn của Discord
 
@@ -26,33 +29,69 @@ function splitName(name) {
     return m ? { base: m[1].trim(), n: parseInt(m[2], 10) } : { base: String(name || '').trim(), n: 0 };
 }
 
-// Tìm danh mục còn chỗ trong dãy Sold (gốc, base 1, base 2, ...). Không có thì tạo danh mục kế tiếp.
-async function pickOrCreateOverflow(guild, cat, { skipFullCheck = false } = {}) {
-    const { base } = splitName(cat.name);
+// Xoay vòng danh mục Sold (gọi bên trong withGuildLock). Lỗi giữa chừng thì hoàn tác rồi ném lỗi.
+async function rotate(guild, cat) {
+    const oldName = String(cat.name);
+    const { base } = splitName(oldName);
     const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp(`^${escaped}\\s+(\\d+)$`, 'i');
-    const family = [...guild.channels.cache.values()]
-        .filter(c => c?.type === ChannelType.GuildCategory && (c.id === cat.id || re.test(String(c.name || '').trim())))
-        .map(c => ({ c, n: c.id === cat.id ? splitName(c.name).n : parseInt(re.exec(String(c.name).trim())[1], 10) }))
-        .sort((a, b) => a.n - b.n);
-
-    for (const { c } of family) {
-        if (c.id === cat.id && skipFullCheck) continue;
-        if (countChildren(guild, c.id) < MAX_CHANNELS_PER_CATEGORY) return { category: c, created: false };
-    }
-
-    const nextN = Math.max(0, ...family.map(f => f.n)) + 1;
+    const numbers = [...guild.channels.cache.values()]
+        .filter(c => c?.type === ChannelType.GuildCategory && c.id !== cat.id)
+        .map(c => parseInt(re.exec(String(c.name || '').trim())?.[1] || '0', 10));
+    const archivedName = `${base} ${Math.max(0, ...numbers) + 1}`;
     const overwrites = cat.permissionOverwrites?.cache
         ? [...cat.permissionOverwrites.cache.values()].map(o => ({ id: o.id, type: o.type, allow: o.allow, deny: o.deny }))
         : [];
+    const reason = `Xoay vòng danh mục Sold: ${oldName} -> ${archivedName}`;
+
     const created = await guild.channels.create({
-        name: `${base} ${nextN}`,
+        name: base,
         type: ChannelType.GuildCategory,
         permissionOverwrites: overwrites,
-        position: typeof cat.position === 'number' ? cat.position + nextN : undefined,
-        reason: `Danh mục Sold đã đầy ${MAX_CHANNELS_PER_CATEGORY} kênh, tự tạo danh mục mới`
+        position: typeof cat.position === 'number' ? cat.position : undefined,
+        reason
     });
-    return { category: created, created: true };
+    let renamed = false;
+    try {
+        await cat.setName(archivedName, reason);
+        renamed = true;
+        await setConfig('SOLD_CATEGORY_ID', created.id, guild.id);
+    } catch (err) {
+        if (renamed) await cat.setName(oldName).catch(() => null);
+        await created.delete('Hoàn tác xoay vòng danh mục Sold').catch(() => null);
+        throw err;
+    }
+    return { category: created, archived: cat, archivedName };
+}
+
+// Danh mục Sold đang dùng (đơn trước có thể vừa xoay vòng, nên ID người gọi đưa vào đã cũ)
+function currentSoldCategory(guild, fallback) {
+    const id = cfg('SOLD_CATEGORY_ID', guild.id);
+    const c = id ? guild.channels.cache.get(id) : null;
+    return c && c.type === ChannelType.GuildCategory ? c : fallback;
+}
+
+// Xoay vòng theo yêu cầu (lệnh /removecategory). Trả về { ok, category?, archivedName?, problem? }, không ném lỗi.
+async function rotateSoldCategory(guild, soldCatId) {
+    if (!soldCatId) return { ok: false, problem: 'Chưa đặt **danh mục Sold**: dùng `/set_kenhsold` trước.' };
+    const cat = await guild.channels.fetch(soldCatId).catch(() => null);
+    if (!cat || cat.type !== ChannelType.GuildCategory) {
+        return { ok: false, problem: 'Danh mục Sold đang đặt không còn tồn tại hoặc không phải danh mục. Chạy lại `/set_kenhsold`.' };
+    }
+    return withGuildLock(guild.id, async () => {
+        const current = currentSoldCategory(guild, cat);
+        if (!countChildren(guild, current.id)) return { ok: false, problem: `Danh mục **${current.name}** đang trống, chưa cần dọn.` };
+        try {
+            return { ok: true, ...(await rotate(guild, current)) };
+        } catch (err) {
+            return {
+                ok: false, err,
+                problem: err?.code === 50013
+                    ? 'Bot thiếu quyền **Manage Channels** để tạo / đổi tên danh mục.'
+                    : `Không dọn được danh mục **${current.name}**: ${err?.message || 'lỗi không rõ'}`
+            };
+        }
+    });
 }
 
 async function moveToSoldCategory(channel, soldCatId, guildArg = null) {
@@ -70,50 +109,49 @@ async function moveToSoldCategory(channel, soldCatId, guildArg = null) {
         return { ok: false, moved: false, problem: `<#${soldCatId}> **không phải là danh mục (category)**, hãy chọn đúng danh mục chứa kênh đã bán.` };
     }
 
-    // Kênh đã nằm trong một danh mục Sold (gốc hoặc "Sold N") thì không cần chuyển nữa
-    const { base } = splitName(cat.name);
-    const parent = channel.parentId ? guild.channels.cache.get(channel.parentId) : null;
-    if (channel.parentId === cat.id) return { ok: true, moved: false };
-    if (parent && parent.type === ChannelType.GuildCategory && splitName(parent.name).base.toLowerCase() === base.toLowerCase()
-        && /^\s*\d+\s*$/.test(String(parent.name).slice(base.length))) {
-        return { ok: true, moved: false };
-    }
-
     const fail = (problem, err, category) => ({ ok: false, moved: false, problem, err, category });
     const describeError = (err, c) =>
         err?.code === 50013 ? `Bot thiếu quyền **Manage Channels** ở kênh này hoặc ở danh mục **${c.name}**.`
         : `Không chuyển được kênh sang **${c.name}**: ${err?.message || 'lỗi không rõ'}`;
+    const rotateError = (err, c) => fail(err?.code === 50013
+        ? `Danh mục **${c.name}** đã đầy nhưng bot thiếu quyền **Manage Channels** để tự tạo danh mục Sold mới.`
+        : `Danh mục **${c.name}** đã đầy và không tự tạo được danh mục mới: ${err?.message || 'lỗi không rõ'}`, err, c);
 
     return withGuildLock(guild.id, async () => {
-        let target = { category: cat, created: false };
-        try {
-            if (countChildren(guild, cat.id) >= MAX_CHANNELS_PER_CATEGORY) target = await pickOrCreateOverflow(guild, cat);
-        } catch (err) {
-            return fail(err?.code === 50013
-                ? `Danh mục **${cat.name}** đã đầy nhưng bot thiếu quyền **Manage Channels** để tự tạo danh mục Sold mới.`
-                : `Danh mục **${cat.name}** đã đầy và không tự tạo được danh mục mới: ${err?.message || 'lỗi không rõ'}`, err, cat);
+        const current = currentSoldCategory(guild, cat);
+
+        // Kênh đã nằm trong một danh mục Sold (đang dùng hoặc "Sold N") thì không cần chuyển nữa
+        const { base } = splitName(current.name);
+        const parent = channel.parentId ? guild.channels.cache.get(channel.parentId) : null;
+        if (channel.parentId === current.id) return { ok: true, moved: false };
+        if (parent && parent.type === ChannelType.GuildCategory && splitName(parent.name).base.toLowerCase() === base.toLowerCase()
+            && /^\s*\d+\s*$/.test(String(parent.name).slice(base.length))) {
+            return { ok: true, moved: false };
+        }
+
+        let target = current, created = false;
+        if (countChildren(guild, current.id) >= MAX_CHANNELS_PER_CATEGORY) {
+            try { ({ category: target } = await rotate(guild, current)); created = true; }
+            catch (err) { return rotateError(err, current); }
         }
 
         try {
-            await channel.setParent(target.category.id, { lockPermissions: false });
-            return { ok: true, moved: true, category: target.category, created: target.created };
+            await channel.setParent(target.id, { lockPermissions: false });
+            return { ok: true, moved: true, category: target, created };
         } catch (err) {
-            if (!isFullError(err)) return fail(describeError(err, target.category), err, target.category);
-            // Bộ nhớ đệm của bot chưa kịp cập nhật nên đếm thiếu: Discord báo đầy thì sang danh mục kế tiếp
+            if (!isFullError(err)) return fail(describeError(err, target), err, target);
+            // Bộ nhớ đệm của bot chưa kịp cập nhật nên đếm thiếu: Discord báo đầy thì xoay vòng
+            let next;
+            try { ({ category: next } = await rotate(guild, target)); }
+            catch (err2) { return rotateError(err2, target); }
             try {
-                const next = await pickOrCreateOverflow(guild, cat, { skipFullCheck: true });
-                const again = next.category.id === target.category.id
-                    ? await pickOrCreateOverflow(guild, target.category, { skipFullCheck: true })
-                    : next;
-                await channel.setParent(again.category.id, { lockPermissions: false });
-                return { ok: true, moved: true, category: again.category, created: again.created };
+                await channel.setParent(next.id, { lockPermissions: false });
+                return { ok: true, moved: true, category: next, created: true };
             } catch (err2) {
-                return fail(isFullError(err2)
-                    ? `Danh mục **${target.category.name}** đã đầy (tối đa ${MAX_CHANNELS_PER_CATEGORY} kênh) và bot không tạo thêm được danh mục mới.`
-                    : describeError(err2, target.category), err2, target.category);
+                return fail(describeError(err2, next), err2, next);
             }
         }
     });
 }
 
-module.exports = { moveToSoldCategory, MAX_CHANNELS_PER_CATEGORY };
+module.exports = { moveToSoldCategory, rotateSoldCategory, MAX_CHANNELS_PER_CATEGORY };

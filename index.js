@@ -1223,7 +1223,7 @@ async function handleClose(interaction) {
 // Lệnh slash chỉ dành cho Owner/Staff
 const STAFF_RESTRICTED_COMMANDS = ['restock', 'leaderboard', 'skin', 'dang_anh', 'done', 'add_acc', 'editaccount', 'khoacc', 'listacc', 'sticky', 'taokenh', 'xoakenh', 'payos'];
 // Lệnh chỉ Owner dùng được
-const OWNER_ONLY_COMMANDS = ['staff', 'config', 'set_kenhsold', 'owner', 'kiemtra'];
+const OWNER_ONLY_COMMANDS = ['staff', 'config', 'set_kenhsold', 'removecategory', 'owner', 'kiemtra'];
 
 async function handleInteraction(interaction) {
     return db.withGuild(interaction.guildId || interaction.guild?.id, () => handleInteractionInner(interaction));

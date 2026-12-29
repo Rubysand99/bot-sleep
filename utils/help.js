@@ -67,7 +67,8 @@ function buildHelpEmbed(member) {
             ['legit', '`/config check_emoji`: kiểm tra các emoji legit và quyền của bot.'],
             ['common', '`/config debug`: chẩn đoán server hiện tại (kênh legit, quyền, emoji, hoạt động legit gần nhất). Dùng khi 1 server không react.'],
             ['autobuy', '`/moc_role add|remove|list|che_do|sync|kiemtra`: role tự động theo tổng tiền khách đã mua (mốc chi tiêu).'],
-            ['sold', '`/set_kenhsold danhmuc`: danh mục chứa kênh tài khoản đã bán.']
+            ['sold', '`/set_kenhsold danhmuc`: danh mục chứa kênh tài khoản đã bán.'],
+            ['sold', '`/removecategory`: đổi danh mục Sold thành `Sold N`, tạo danh mục Sold mới.']
         ]);
         embed.addFields({ name: '👑 Chỉ Owner', value: owner.join('\n') });
     }
