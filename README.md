@@ -115,7 +115,7 @@ Bot cần quyền **Manage Roles** và role của bot phải nằm **cao hơn** 
 - **Tặng role:** Owner đặt bằng `/config role_done role:@Role` (để trống ô role = tắt; xem trong `/config show`). Mỗi lần Confirm / `.done` / `/done`, bot tặng role này cho khách, **khách đã có rồi thì bỏ qua**. Role của bot phải nằm **cao hơn** role cần tặng, bot cần quyền Manage Roles.
 - **Emoji tin legit:** sau khi done, bot tìm tin `+1 legit` mới nhất của khách trong kênh legit và thả 3 emoji legit + emoji tiền (`💰`). Khách legit **sau** khi đã mua thì tin legit đó cũng được thả thêm emoji tiền. Đổi emoji bằng `LEGIT_MONEY_EMOJI`, đặt `off` để tắt.
 - **Bill:** embed gồm Buyer (mention + username), Seller, đơn giá, tài khoản stock, Rank, Capes, phương thức thanh toán, kênh (ticket + card), thời gian và khối **Note**. Embed card ở kênh stock theo mẫu **MFA LISTING**: Username, Price (vd `140k`), Capes, Seller, khối Rank rồi khối Note. Khối Note (nằm trong embed card ở kênh stock, không nằm trong bill; không có dòng Card) đặt bằng biến, dòng nào chưa đặt kênh thì bị bỏ qua: kênh `BILL_KENH_DIEUKHOAN`, `BILL_KENH_DOITHONGTIN`, `BILL_KENH_2FA` (hoặc kênh 2FA của `/config`), `BILL_KENH_LUUY`; emoji đặt bằng `/emoji set` (vị trí `note`, `settings`, `key`, `warning`) hoặc biến `BILL_EMOJI_NOTE|SETTINGS|KEY|WARNING`; `BILL_NOTE` (ghi chú chung), `BILL_FOOTER` (dòng nhỏ cuối Note).
-- **Danh mục Sold tự dọn:** danh mục Sold đủ 50 kênh thì bot đổi nó thành `Sold 1`, `Sold 2`, ... (số lớn hơn là mới hơn), tạo danh mục `Sold` mới cùng quyền và dùng làm danh mục Sold. Bot cần quyền **Manage Channels**.
+- **Danh mục Sold tự dọn:** chỉ dùng 1 danh mục Sold. Đủ 50 kênh thì bot **xóa** các kênh trong đó (mất luôn tin nhắn), ghi tên vào kênh chung `sold-N`, mỗi lần dọn 1 embed. Bot cần quyền **Manage Channels**.
 - **Kênh mặc định:** kênh bill (`BILL_ID`) và 4 kênh của Note (điều khoản, cách đổi thông tin, nếu có 2fa, lưu ý) có sẵn trong `utils/constants.js` > `DEFAULT_CHANNELS`. Chỉ dùng khi chưa đặt biến / `/config` và kênh đó nằm trong server đang xử lý; biến `.env` hoặc `/config` luôn được ưu tiên.
 - **`/listacc [trangthai]`** (Staff/Owner): xem danh sách acc trong kho (username, giá, rank, trạng thái, người bán); mặc định hiện acc chưa bán, không hiện thông tin đăng nhập.
 - **`/khoacc acc [mokhoa]`** (Staff/Owner): khóa acc đang bán (nút BUY thành "Đã khóa", không ai mua được); `mokhoa:true` để mở khóa lại.
@@ -166,7 +166,7 @@ Bot cần quyền **Manage Roles** và role của bot phải nằm **cao hơn** 
 - Mỗi lần bot khởi động / deploy, bot tự quét lại kênh legit của tất cả server (100 tin mới nhất): tin đúng mẫu `+1 legit @người_bán ...` chưa được react thì react bù (server bật đếm thì đếm số theo thứ tự cũ → mới rồi đổi tên kênh), đồng thời cập nhật lại bảng xếp hạng.
 - `.done` (hoặc `/done`): cộng doanh thu cho khách và sửa ngay bảng xếp hạng của mọi server. Mỗi ticket chỉ ghi doanh thu đúng 1 lần (dùng chung với nút Confirm).
 - `/set_kenhsold danhmuc`: danh mục chứa kênh đã bán.
-- `/removecategory`: đổi danh mục Sold hiện tại thành `Sold N`, tạo danh mục Sold mới cùng quyền và dùng nó từ đó.
+- `/removecategory`: xóa các kênh trong danh mục Sold, ghi tên vào kênh chung `sold-N` (N = tổng số kênh đã dọn, nằm trong danh mục Sold). Danh mục được giữ lại.
 
 ## Chuyển dữ liệu từ bản cũ (JSON)
 `npm run migrate -- <thư_mục_bot_cũ>` (an toàn khi chạy lại, không ghi đè dữ liệu đã có).

@@ -11,7 +11,7 @@ Module._load = function (request, ...rest) { return request === 'mongodb' ? { Mo
 const { ChannelType } = require('discord.js');
 const db = require('../utils/db');
 const runtime = require('../utils/runtime');
-const { moveToSoldCategory, rotateSoldCategory } = require('../utils/soldMove');
+const { moveToSoldCategory, cleanSoldCategory } = require('../utils/soldMove');
 
 const CAT = '111111111111111111';
 
@@ -21,11 +21,11 @@ function mkGuild({ cat = { id: CAT, name: 'Sold', type: ChannelType.GuildCategor
     if (cat) cat = { ...cat, async setName(n) { this.name = n; return this; } };
     if (cat) cache.set(cat.id, cat);
     for (const c of extraCats) cache.set(c.id, c);
-    for (let i = 0; i < children; i++) cache.set('c' + i, { id: 'c' + i, parentId: CAT, type: ChannelType.GuildText });
+    for (let i = 0; i < children; i++) cache.set('c' + i, { id: 'c' + i, name: 'k' + i, parentId: CAT, type: ChannelType.GuildText, async delete() { cache.delete(this.id); } });
     const g = { id: 'g1', created: [], channels: { cache, fetch: async (id) => cache.get(id) || null } };
     let seq = 900;
     g.channels.create = async (opts) => {
-        const c = { id: String(++seq), name: opts.name, type: opts.type, permissionOverwrites: { cache: new Map() }, opts, async setName(n) { this.name = n; return this; }, async delete() { cache.delete(this.id); } };
+        const c = { id: String(++seq), parentId: opts.parent || null, async setParent(p) { this.parentId = p; }, name: opts.name, type: opts.type, permissionOverwrites: { cache: new Map() }, opts, sent: [], async send(m) { this.sent.push(m); return { edit: async (x) => { this.sent[this.sent.length - 1] = x; } }; }, async setName(n) { this.name = n; return this; } };
         cache.set(c.id, c); g.created.push(c); return c;
     };
     return g;
@@ -57,66 +57,63 @@ const t = async (name, fn) => { await fn(); pass++; console.log('  ✅ ' + name)
         const textCh = { id: CAT, name: 'x', type: ChannelType.GuildText };
         assert.match((await moveToSoldCategory(mkChannel(mkGuild({ cat: textCh })), CAT)).problem, /không phải là danh mục/);
     });
-    await t('đầy 50 kênh: cũ đổi thành "Sold 1", tạo "Sold" mới cùng quyền làm danh mục Sold', async () => {
+    const left = (g) => [...g.channels.cache.values()].filter(c => c.parentId === CAT && !String(c.name).startsWith('sold-')).length;
+    const list = (m) => m.embeds[0].toJSON().description;
+    const reset = async () => { await db.saveSetting('SOLD_LOG_CHANNEL@g1', null); await db.saveSetting('SOLD_CLEANED@g1', null); };
+
+    await t('đầy 50 kênh: xóa hết, ghi tên vào kênh sold-50, giữ danh mục và chuyển kênh mới vào', async () => {
+        await reset();
         const g = mkGuild({ children: 50 });
-        const old = g.channels.cache.get(CAT);
-        old.permissionOverwrites = { cache: new Map([['r1', { id: 'r1', type: 0, allow: 1n, deny: 2n }]]) };
         const ch = mkChannel(g);
         const r = await moveToSoldCategory(ch, CAT);
-        assert.ok(r.ok && r.moved && r.created);
-        assert.strictEqual(old.name, 'Sold 1');
-        assert.strictEqual(g.created[0].name, 'Sold');
-        assert.deepStrictEqual(g.created[0].opts.permissionOverwrites, [{ id: 'r1', type: 0, allow: 1n, deny: 2n }]);
-        assert.strictEqual(ch.parentId, g.created[0].id);
-        assert.strictEqual(runtime.cfg('SOLD_CATEGORY_ID', 'g1'), g.created[0].id);
+        assert.ok(r.ok && r.moved); assert.strictEqual(r.cleaned, 50); assert.strictEqual(ch.parentId, CAT);
+        assert.strictEqual(left(g), 0); assert.ok(g.channels.cache.has(CAT));
+        assert.strictEqual(g.created.length, 1); assert.strictEqual(g.created[0].name, 'sold-50');
+        assert.strictEqual(g.created[0].opts.parent, undefined); assert.strictEqual(g.created[0].parentId, CAT);
+        assert.strictEqual(g.created[0].sent.length, 1); assert.match(list(g.created[0].sent[0]), /k49/);
     });
-    await t('đã có Sold 1 thì danh mục cũ thành "Sold 2"', async () => {
-        const g = mkGuild({ children: 50, extraCats: [{ id: '222222222222222222', name: 'Sold 1', type: ChannelType.GuildCategory }] });
-        await moveToSoldCategory(mkChannel(g), CAT);
-        assert.strictEqual(g.channels.cache.get(CAT).name, 'Sold 2');
+    await t('lần dọn sau dùng lại kênh cũ, thêm 1 embed, số cộng dồn; trống thì từ chối', async () => {
+        await reset();
+        const g = mkGuild({ children: 3 });
+        const r = await cleanSoldCategory(g, CAT);
+        assert.ok(r.ok); assert.strictEqual(r.count, 3); assert.strictEqual(g.created[0].opts.parent, CAT);
+        g.channels.cache.set('x', { id: 'x', name: 'x', parentId: CAT, type: ChannelType.GuildText, async delete() { g.channels.cache.delete('x'); } });
+        const r2 = await cleanSoldCategory(g, CAT);
+        assert.ok(r2.ok); assert.strictEqual(r2.total, 4); assert.strictEqual(g.created.length, 1);
+        assert.strictEqual(g.created[0].sent.length, 2); assert.strictEqual(g.created[0].name, 'sold-4');
+        assert.match((await cleanSoldCategory(g, CAT)).problem, /không có kênh/);
     });
-    await t('kênh trong "Sold 1" không chuyển lại; 5 đơn cùng lúc khi đầy chỉ tạo 1 danh mục', async () => {
-        const s1 = { id: '222222222222222222', name: 'Sold 1', type: ChannelType.GuildCategory };
-        const g = mkGuild({ children: 50, extraCats: [s1] });
-        const inS1 = mkChannel(g, { parentId: s1.id });
-        const r = await moveToSoldCategory(inS1, CAT);
-        assert.ok(r.ok && !r.moved); assert.strictEqual(inS1.calls.length, 0);
-        const g2 = mkGuild({ children: 50 });
-        const chs = [1, 2, 3, 4, 5].map(() => mkChannel(g2));
+    await t('5 đơn cùng lúc khi đầy chỉ dọn 1 lần; kênh xóa lỗi không bị ghi là đã dọn', async () => {
+        await reset();
+        const g = mkGuild({ children: 50 });
+        g.channels.cache.get('c0').delete = async () => { throw new Error('x'); };
+        const chs = [1, 2, 3, 4, 5].map(() => mkChannel(g));
         const rs = await Promise.all(chs.map(c => moveToSoldCategory(c, CAT)));
-        assert.ok(rs.every(x => x.ok)); assert.strictEqual(g2.created.length, 1);
-        assert.ok(chs.every(c => c.parentId === g2.created[0].id));
+        assert.ok(rs.every(x => x.ok));
+        assert.strictEqual(g.created[0].sent.length, 1);
+        assert.doesNotMatch(list(g.created[0].sent[0]), /k0\n/);
     });
-    await t('/removecategory: dọn khi chưa đầy; danh mục trống thì từ chối', async () => {
+    await t('không tạo được kênh ghi nhật ký thì KHÔNG xóa gì', async () => {
+        await reset();
         const g = mkGuild({ children: 3 });
-        const r = await rotateSoldCategory(g, CAT);
-        assert.ok(r.ok); assert.strictEqual(r.archivedName, 'Sold 1'); assert.strictEqual(r.category.name, 'Sold');
-        assert.strictEqual(runtime.cfg('SOLD_CATEGORY_ID', 'g1'), r.category.id);
-        const again = await rotateSoldCategory(g, r.category.id);
-        assert.ok(!again.ok); assert.match(again.problem, /trống/);
-        assert.strictEqual(g.created.length, 1);
+        g.channels.create = async () => { throw Object.assign(new Error('Missing Permissions'), { code: 50013 }); };
+        const r = await cleanSoldCategory(g, CAT);
+        assert.ok(!r.ok); assert.match(r.problem, /Manage Channels/); assert.strictEqual(left(g), 3);
     });
-    await t('đổi tên thất bại: xóa danh mục vừa tạo, giữ nguyên cấu hình', async () => {
-        const g = mkGuild({ children: 3 });
-        g.channels.cache.get(CAT).setName = async () => { throw Object.assign(new Error('Missing Permissions'), { code: 50013 }); };
-        const r = await rotateSoldCategory(g, CAT);
-        assert.ok(!r.ok); assert.match(r.problem, /Manage Channels/);
-        assert.ok(!g.channels.cache.has(g.created[0].id));
-        assert.strictEqual(runtime.cfg('SOLD_CATEGORY_ID', 'g1'), '');
-    });
+    await reset();
     await t('đầy mà bot thiếu quyền tạo danh mục: báo rõ lý do', async () => {
         const g = mkGuild({ children: 50 });
         g.channels.create = async () => { throw Object.assign(new Error('Missing Permissions'), { code: 50013 }); };
         const r = await moveToSoldCategory(mkChannel(g), CAT);
         assert.ok(!r.ok); assert.match(r.problem, /Manage Channels/);
     });
-    await t('Discord báo đầy dù bộ nhớ đệm đếm thiếu: tự sang danh mục mới', async () => {
-        const g = mkGuild();
-        const ch = mkChannel(g, { fail: Object.assign(new Error('Maximum number of channels in category reached'), { code: 50035 }) });
-        const orig = ch.setParent.bind(ch); let n = 0;
-        ch.setParent = async (id, o) => { if (++n === 1) return orig(id, o); ch.calls.push([id, o]); ch.parentId = id; };
+    await t('Discord báo đầy dù bộ nhớ đệm đếm thiếu: dọn rồi thử lại', async () => {
+        await reset();
+        const g = mkGuild({ children: 2 });
+        const ch = mkChannel(g); let n = 0;
+        ch.setParent = async (id) => { if (++n === 1) throw Object.assign(new Error('Maximum number of channels in category reached'), { code: 50035 }); ch.parentId = id; };
         const r = await moveToSoldCategory(ch, CAT);
-        assert.ok(r.ok && r.moved && r.created); assert.strictEqual(g.created[0].name, 'Sold');
+        assert.ok(r.ok && r.moved); assert.strictEqual(r.cleaned, 2); assert.strictEqual(ch.parentId, CAT);
     });
     await t('lỗi từ Discord: thiếu quyền (50013) và đầy (50035) được dịch ra lý do', async () => {
         const perm = await moveToSoldCategory(mkChannel(mkGuild(), { fail: Object.assign(new Error('Missing Permissions'), { code: 50013 }) }), CAT);
